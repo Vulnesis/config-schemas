@@ -21,7 +21,7 @@ spec:
     - path: scripts/guard.sh
       body: |
         #!/usr/bin/env bash
-        exec vulnetix agent hook
+        exec vulnesis agent hook
     - path: scripts/allow.txt
       file: hooks/install-guard/allow.txt
 ---

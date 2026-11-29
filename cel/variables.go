@@ -182,7 +182,7 @@ var variables = map[Context][]Variable{
 		{Name: "falsePositiveRisk", Type: typeString, MaxLen: lenEnum, Doc: "`HIGH`, `MEDIUM`, `LOW`, or empty."},
 		nowVar,
 	},
-	// saas CbomComponent (the CBOM the CLI uploads with `vulnetix cbom`, parsed by
+	// saas CbomComponent (the CBOM the CLI uploads with `vulnesis cbom`, parsed by
 	// vdb-cyclonedx ParseCBOM), and the CbomScan it belongs to.
 	ContextCBOM: {
 		{Name: "name", Type: typeString, MaxLen: lenName, Doc: "The component's name as the inventory records it: `AES-256-GCM`, `RSA-2048`, `ML-KEM-768`, a certificate subject, or a library name."},

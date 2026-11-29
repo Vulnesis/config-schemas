@@ -5,6 +5,7 @@ import (
 	"io/fs"
 	"os"
 	"path/filepath"
+	"regexp"
 	"strings"
 	"testing"
 )
@@ -142,5 +143,32 @@ func TestEmbeddedExamples(t *testing.T) {
 	}
 	if _, err := Example("NoSuchKind", "minimal"); err == nil {
 		t.Error("an unknown kind's example was found")
+	}
+}
+
+// The CLI was renamed from `vulnetix` to `vulnesis` (restarting at v0.0.1),
+// with no `vulnetix` shim, so a schema description or example that tells a
+// user to run `vulnetix <command>` names a command that no longer exists.
+// Stored identifiers (x-vulnetix, vulnetix.com/v1, .vulnetix/ paths) keep the
+// old name and do not match.
+func TestDocsNameTheVulnesisCLI(t *testing.T) {
+	old := regexp.MustCompile(`(^|[^-./_a-zA-Z])vulnetix (agent|ai-firewall|cbom|config|fix|jail|license|scan)\b`)
+	for _, dir := range []string{"schemas", "examples"} {
+		err := filepath.WalkDir(dir, func(p string, d fs.DirEntry, err error) error {
+			if err != nil || d.IsDir() {
+				return err
+			}
+			b, err := os.ReadFile(p)
+			if err != nil {
+				return err
+			}
+			if m := old.Find(b); m != nil {
+				t.Errorf("%s: %q names the old CLI; it is `vulnesis` now", p, strings.TrimSpace(string(m)))
+			}
+			return nil
+		})
+		if err != nil {
+			t.Fatal(err)
+		}
 	}
 }
