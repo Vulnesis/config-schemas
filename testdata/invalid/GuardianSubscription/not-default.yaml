@@ -1,0 +1,5 @@
+# a singleton is named default
+apiVersion: vulnetix.com/v1
+kind: GuardianSubscription
+metadata: {name: guardian}
+spec: {pack: guardian_5, maxMonthlyAmountCents: 0}

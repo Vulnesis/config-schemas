@@ -1,0 +1,5 @@
+# the spend cap is required
+apiVersion: vulnetix.com/v1
+kind: GuardianSubscription
+metadata: {name: default}
+spec: {pack: guardian_5}

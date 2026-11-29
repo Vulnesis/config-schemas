@@ -1,0 +1,5 @@
+# a negative spend cap
+apiVersion: vulnetix.com/v1
+kind: GuardianSubscription
+metadata: {name: default}
+spec: {pack: guardian_5, maxMonthlyAmountCents: -1}

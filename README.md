@@ -31,6 +31,7 @@ Reference documentation for every kind is at https://docs.vulnes.is (the Platfor
 | `AlertTrigger` | v1.3.0 | Run a saved search or rule on a schedule and start a workflow, post a message or send an email when it returns rows. |
 | `ScheduledReport` | v1.3.0 | Send a saved search's rows on a calendar, to messaging connections or email. |
 | `LogSource` | v1.3.0 | A way logs reach Guardian: the AWS stack's token, Cloudflare Logpush jobs, or the events API. |
+| `GuardianSubscription` | v1.21.0 | The organisation's Guardian pack, billed to its own Stripe customer, with an optional promotion code and a monthly spend cap the apply never exceeds. Delete releases it from IaC and never cancels billing. One per tenant. |
 | `AwsConnection` | v1.3.0 | How Vulnesis reaches the AWS estate: IAM Identity Center or an access key. One per tenant. |
 | `AwsAccount` | v1.3.0 | One connected AWS account, whether it is swept, and its stack deploy. |
 | `CloudSensors` | v1.3.0 | Which AWS-native sources and Vulnesis passes are read, for every account or one. |

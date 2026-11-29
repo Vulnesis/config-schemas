@@ -1,0 +1,38 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Vulnetix/config-schemas/releases/download/v0.0.0-dev/GuardianSubscription.schema.json",
+  "title": "GuardianSubscription",
+  "x-vulnetix": {"validateOnly":false,"singleton":true,"dependsOn":[],"secrets":[],"celFields":[]},
+  "description": "The organisation's Guardian pack, billed through Stripe to the organisation's own Stripe customer, which the server looks up (it is never named here). Create subscribes, a changed pack switches the subscription's price with proration, and a changed promotion code replaces the discount. Before any Stripe write the server previews the bill: when the first invoice or a renewal after discounts would exceed maxMonthlyAmountCents, the apply is refused and nothing is charged. Delete releases the subscription from IaC and never cancels it: billing continues until it is cancelled from Manage billing in the console. Needs the Business plan, a Stripe customer, and the Guardian manager role. One per tenant, named default.",
+  "type": "object",
+  "required": ["apiVersion", "kind", "metadata", "spec"],
+  "additionalProperties": false,
+  "properties": {
+    "$schema": { "type": "string" },
+    "apiVersion": { "$ref": "common.schema.json#/$defs/apiVersion" },
+    "kind": { "const": "GuardianSubscription" },
+    "metadata": { "$ref": "common.schema.json#/$defs/singletonMetadata" },
+    "spec": {
+      "type": "object",
+      "required": ["pack", "maxMonthlyAmountCents"],
+      "additionalProperties": false,
+      "properties": {
+        "pack": {
+          "description": "The Guardian pack: guardian_5, guardian_25 or guardian_100 (GB of logs a day). Enterprise is arranged with sales, not applied.",
+          "type": "string",
+          "enum": ["guardian_5", "guardian_25", "guardian_100"]
+        },
+        "promotionCode": {
+          "description": "A Stripe promotion code, as a customer types it, applied to the subscription. The server resolves and checks it; a code that is inactive, expired, restricted to another customer, or internal to the platform's own organisation is refused. Removing it removes the discount, which the spend check covers too.",
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_-]{3,64}$"
+        },
+        "maxMonthlyAmountCents": {
+          "description": "The most the subscription may bill, in cents of the price's currency: the first invoice or proration, and each renewal after discounts. 0 accepts only a fully discounted pack.",
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    }
+  }
+}
