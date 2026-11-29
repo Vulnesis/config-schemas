@@ -1,0 +1,5 @@
+# a coupon id is not accepted, only a promotion code
+apiVersion: vulnetix.com/v1
+kind: GuardianSubscription
+metadata: {name: default}
+spec: {pack: guardian_5, maxMonthlyAmountCents: 0, coupon: vulnetix-admin-comp-100}

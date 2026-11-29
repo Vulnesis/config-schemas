@@ -1,0 +1,13 @@
+# yaml-language-server: $schema=https://github.com/Vulnetix/config-schemas/releases/latest/download/GuardianSubscription.schema.json
+# A pack with a promotion code. The spend cap says what the organisation accepts
+# being billed each month after the discount; above it the apply is refused.
+apiVersion: vulnetix.com/v1
+kind: GuardianSubscription
+metadata:
+  name: default
+  annotations:
+    note: "Delete releases this from IaC; billing continues until cancelled in the console."
+spec:
+  pack: guardian_25
+  promotionCode: LAUNCH-2026
+  maxMonthlyAmountCents: 20000

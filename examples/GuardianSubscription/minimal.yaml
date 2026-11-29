@@ -1,0 +1,8 @@
+# yaml-language-server: $schema=https://github.com/Vulnetix/config-schemas/releases/latest/download/GuardianSubscription.schema.json
+apiVersion: vulnetix.com/v1
+kind: GuardianSubscription
+metadata:
+  name: default
+spec:
+  pack: guardian_5
+  maxMonthlyAmountCents: 9900

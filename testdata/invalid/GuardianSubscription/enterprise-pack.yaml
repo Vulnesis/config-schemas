@@ -1,0 +1,5 @@
+# enterprise is arranged with sales, not applied
+apiVersion: vulnetix.com/v1
+kind: GuardianSubscription
+metadata: {name: default}
+spec: {pack: enterprise, maxMonthlyAmountCents: 0}

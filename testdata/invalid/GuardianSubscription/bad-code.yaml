@@ -1,0 +1,5 @@
+# a promotion code with characters Stripe codes never have
+apiVersion: vulnetix.com/v1
+kind: GuardianSubscription
+metadata: {name: default}
+spec: {pack: guardian_5, maxMonthlyAmountCents: 0, promotionCode: "no spaces"}
