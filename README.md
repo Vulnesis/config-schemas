@@ -2,7 +2,7 @@
 
 [![Ask DeepWiki](https://deepwiki.com/badge.svg)](https://deepwiki.com/Vulnesis/config-schemas)
 
-JSON Schemas (draft 2020-12) for every Vulnesis config-as-code kind: the documents `vulnetix config apply` reads from `.vulnetix/config/`, the Terraform provider manages, and the console's "Download as code" writes. This repository is the source of truth; the config engine, the CLI and the provider import it pinned to a release.
+JSON Schemas (draft 2020-12) for every Vulnesis config-as-code kind: the documents `vulnesis config apply` reads from `.vulnetix/config/`, the Terraform provider manages, and the console's "Download as code" writes. This repository is the source of truth; the config engine, the CLI and the provider import it pinned to a release.
 
 Reference documentation for every kind is at https://docs.vulnes.is (the Platform IaC segment).
 
@@ -10,7 +10,7 @@ Reference documentation for every kind is at https://docs.vulnes.is (the Platfor
 
 | Kind | Since | What it declares |
 |---|---|---|
-| `QualityGate` | v1.0.0 | The checks every `vulnetix scan` in CI must pass. One per tenant. |
+| `QualityGate` | v1.0.0 | The checks every `vulnesis scan` in CI must pass. One per tenant. |
 | `JailPolicy` | v1.1.0 | The ordered jail rules for the tenant default or one repository. |
 | `JailExemption` | v1.1.0 | A time-boxed waiver of a jail rule for one repository. |
 | `LicensePolicy` | v1.1.0 | Licence categories, severities, scopes and per-project overrides. Also valid as the flat `.vulnetix/license-policy.yaml`. |

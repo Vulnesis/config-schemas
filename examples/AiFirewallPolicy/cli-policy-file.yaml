@@ -1,5 +1,5 @@
 # yaml-language-server: $schema=https://github.com/Vulnetix/config-schemas/releases/latest/download/AiFirewallPolicy.schema.json
-# The .vulnetix/ai-firewall.yaml shape vulnetix ai-firewall apply reads: no metadata.name.
+# The .vulnetix/ai-firewall.yaml shape vulnesis ai-firewall apply reads: no metadata.name.
 apiVersion: vulnetix.com/v1
 kind: AiFirewallPolicy
 metadata:
