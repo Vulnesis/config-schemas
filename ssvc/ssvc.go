@@ -164,7 +164,11 @@ func Table() []Row {
 			for _, t := range impacts {
 				for _, m := range missions {
 					in := Inputs{e, a, t, m}
-					o, _ := Lookup(in)
+					o, err := Lookup(in)
+					if err != nil {
+						// Every input here comes from the enumerations, so Lookup cannot reject it.
+						panic("ssvc: enumerated inputs rejected: " + err.Error())
+					}
 					out = append(out, Row{Inputs: in, Outcome: o})
 				}
 			}

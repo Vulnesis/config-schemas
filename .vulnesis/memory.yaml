@@ -1,0 +1,51 @@
+version: "1"
+suppressions:
+    - uuid: 98341e1f-8d95-400f-8e85-23480a689ecd
+      category: license
+      type: risk_accepted
+      reason: First-party Vulnesis/cli GitHub Actions run only on our CI runners; they are not linked into, shipped with or served by config-schemas (Apache-2.0), so the AGPL obligation is not triggered
+      finding_id: AGPL-3.0-only
+      file_path: .github/workflows/vulnesis.yml
+      created_at: 1797114426
+      is_active: true
+      origin: cli
+    - uuid: 2faf0e5c-160d-4d07-b45a-04cf15515bca
+      rule_id: LICENSE:unknown-license:golang:cel.dev/expr@0.25.1
+      category: license
+      type: risk_accepted
+      reason: 'Resolved by hand: LICENSE in the module is Apache-2.0 (permissive); the scanner''s licence database has no entry for it'
+      created_at: 1797114442
+      is_active: true
+      origin: cli
+    - uuid: 5e9b2454-164e-44a0-9811-f6a124a2534d
+      rule_id: LICENSE:unknown-license:golang:google.golang.org/genproto/googleapis/api@0.0.0-20240826202546-f6391c0de4c7
+      category: license
+      type: risk_accepted
+      reason: 'Resolved by hand: LICENSE in the module is Apache-2.0 (permissive); pseudo-version not in the licence database'
+      created_at: 1797114443
+      is_active: true
+      origin: cli
+    - uuid: 25cb8828-188a-4242-9e57-c6335ac0aafd
+      rule_id: LICENSE:unknown-license:golang:google.golang.org/genproto/googleapis/rpc@0.0.0-20240826202546-f6391c0de4c7
+      category: license
+      type: risk_accepted
+      reason: 'Resolved by hand: LICENSE in the module is Apache-2.0 (permissive); pseudo-version not in the licence database'
+      created_at: 1797114444
+      is_active: true
+      origin: cli
+    - uuid: 0ccd7066-e7e6-4e9f-a2b7-e50d7de207cf
+      rule_id: LICENSE:unknown-license:golang:go.yaml.in/yaml/v3@3.0.4
+      category: license
+      type: risk_accepted
+      reason: 'Resolved by hand: LICENSE in the module is MIT AND Apache-2.0 (both permissive); dual-licence file not recognised by the detector'
+      created_at: 1797114445
+      is_active: true
+      origin: cli
+    - uuid: 2010963c-35fc-46b3-a2e8-9d84ae26c454
+      rule_id: LICENSE:unknown-license:golang:gopkg.in/check.v1@0.0.0-20161208181325-20d25e280405
+      category: license
+      type: risk_accepted
+      reason: 'Resolved by hand: LICENSE in the module is BSD-2-Clause (permissive); test-only transitive dependency of yaml.v3'
+      created_at: 1797114446
+      is_active: true
+      origin: cli

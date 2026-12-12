@@ -19,9 +19,13 @@ func validator(t *testing.T) *Validator {
 	return v
 }
 
+// repo reads fixtures relative to the package directory; an fs.FS rejects
+// absolute and ..-escaping paths, so a test cannot read outside the tree.
+var repo = os.DirFS(".")
+
 func decodeFile(t *testing.T, p string) []Document {
 	t.Helper()
-	f, err := os.Open(p)
+	f, err := repo.Open(filepath.ToSlash(p))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -39,9 +43,15 @@ func decodeFile(t *testing.T, p string) []Document {
 // Every schema carries the dev $id of its own file, so the release workflow's
 // rewrite produces the URL the file is published at.
 func TestSchemaIDsMatchFileNames(t *testing.T) {
-	entries, _ := fs.ReadDir(FS(), "schemas")
+	entries, err := fs.ReadDir(FS(), "schemas")
+	if err != nil {
+		t.Fatal(err)
+	}
 	for _, e := range entries {
-		b, _ := files.ReadFile("schemas/" + e.Name())
+		b, err := files.ReadFile("schemas/" + e.Name())
+		if err != nil {
+			t.Fatal(err)
+		}
 		var s struct {
 			ID     string `json:"$id"`
 			Schema string `json:"$schema"`
@@ -63,7 +73,10 @@ func TestSchemaIDsMatchFileNames(t *testing.T) {
 func TestExamplesValidate(t *testing.T) {
 	v := validator(t)
 	for _, k := range Kinds() {
-		matches, _ := filepath.Glob(filepath.Join("examples", k, "*.yaml"))
+		matches, err := filepath.Glob(filepath.Join("examples", k, "*.yaml"))
+		if err != nil {
+			t.Fatal(err)
+		}
 		if len(matches) == 0 {
 			t.Errorf("%s: no examples under examples/%s/", k, k)
 		}
@@ -84,7 +97,10 @@ func TestExamplesValidate(t *testing.T) {
 // first line is a comment naming the rule it breaks.
 func TestInvalidDocumentsAreRejected(t *testing.T) {
 	v := validator(t)
-	matches, _ := filepath.Glob(filepath.Join("testdata", "invalid", "*", "*.yaml"))
+	matches, err := filepath.Glob(filepath.Join("testdata", "invalid", "*", "*.yaml"))
+	if err != nil {
+		t.Fatal(err)
+	}
 	if len(matches) == 0 {
 		t.Fatal("no invalid fixtures")
 	}
@@ -135,7 +151,11 @@ func TestEmbeddedExamples(t *testing.T) {
 				t.Error(err)
 				continue
 			}
-			disk, _ := os.ReadFile(filepath.Join("examples", k, n+".yaml"))
+			disk, err := fs.ReadFile(repo, filepath.ToSlash(filepath.Join("examples", k, n+".yaml")))
+			if err != nil {
+				t.Error(err)
+				continue
+			}
 			if string(b) != string(disk) {
 				t.Errorf("%s/%s: embedded copy differs from the file", k, n)
 			}
@@ -154,11 +174,11 @@ func TestEmbeddedExamples(t *testing.T) {
 func TestDocsNameTheVulnesisCLI(t *testing.T) {
 	old := regexp.MustCompile(`(^|[^-./_a-zA-Z])vulnetix (agent|ai-firewall|cbom|config|fix|jail|license|scan)\b`)
 	for _, dir := range []string{"schemas", "examples"} {
-		err := filepath.WalkDir(dir, func(p string, d fs.DirEntry, err error) error {
+		err := fs.WalkDir(repo, dir, func(p string, d fs.DirEntry, err error) error {
 			if err != nil || d.IsDir() {
 				return err
 			}
-			b, err := os.ReadFile(p)
+			b, err := fs.ReadFile(repo, p)
 			if err != nil {
 				return err
 			}

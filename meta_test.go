@@ -163,7 +163,10 @@ func TestMetaMatchesSchema(t *testing.T) {
 		}
 		// A kind whose schema refers to another by metadata.name must list
 		// it, directly or through the common reference definitions.
-		b, _ := Schema(k)
+		b, err := Schema(k)
+		if err != nil {
+			t.Fatal(err)
+		}
 		refs := nameOfKind.FindAllStringSubmatch(string(b), -1)
 		if strings.Contains(string(b), "vaultRef") {
 			refs = append(refs, []string{"", "VaultEntry"})
@@ -187,7 +190,10 @@ func TestMetaMatchesSchema(t *testing.T) {
 func TestMetaCELEnvsAreKnown(t *testing.T) {
 	seen := 0
 	for _, k := range Kinds() {
-		m, _ := KindMeta(k)
+		m, err := KindMeta(k)
+		if err != nil {
+			t.Fatal(err)
+		}
 		seen += len(m.CELFields)
 	}
 	if seen < 6 {

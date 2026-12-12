@@ -1,0 +1,20 @@
+apiVersion: vulnetix.com/v1
+kind: LicensePolicy
+categories:
+    strong-copyleft:
+        - AGPL-3.0-only
+        - AGPL-3.0-or-later
+        - SSPL-1.0
+severity:
+    permissive: none
+    proprietary: high
+    public-domain: none
+    strong-copyleft: high
+    unknown: medium
+    weak-copyleft: low
+unknown: warn
+scopes:
+    dev: ignore
+    development: ignore
+    optional: ignore
+    test: ignore

@@ -44,7 +44,11 @@ func FS() fs.FS { return files }
 
 // Kinds lists every document kind, sorted.
 func Kinds() []string {
-	entries, _ := fs.ReadDir(files, "schemas")
+	entries, err := fs.ReadDir(files, "schemas")
+	if err != nil {
+		// The directory is embedded at build time, so this cannot fail at run time.
+		panic("configschemas: embedded schemas directory unreadable: " + err.Error())
+	}
 	var kinds []string
 	for _, e := range entries {
 		if sharedFiles[e.Name()] {

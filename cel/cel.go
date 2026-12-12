@@ -200,7 +200,7 @@ func compile(ctx Context, expr string, runtimeLimit uint64) (*Program, error) {
 	if len(expr) > MaxExpressionLength {
 		return nil, newError(CodeLength, "expression is %d bytes, longer than the %d allowed", len(expr), MaxExpressionLength)
 	}
-	parsed, iss := e.Parse(expr)
+	parsed, iss := e.Parse(expr) // nosec VNX-GO-022 -- compiling caller CEL is this package's purpose; CEL is non-Turing-complete and bounded by length, estimated and runtime cost
 	if iss.Err() != nil {
 		return nil, issuesError(CodeSyntax, iss)
 	}
