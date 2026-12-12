@@ -63,7 +63,10 @@ func TestPublishedRows(t *testing.T) {
 func TestTableIsMonotonic(t *testing.T) {
 	for _, r := range Table() {
 		for _, up := range raise(r.Inputs) {
-			o, _ := Lookup(up)
+			o, err := Lookup(up)
+			if err != nil {
+				t.Fatal(err)
+			}
 			if o.Rank() < r.Outcome.Rank() {
 				t.Errorf("%+v is %s but raising to %+v gives %s", r.Inputs, r.Outcome, up, o)
 			}
@@ -107,17 +110,26 @@ func TestDefaultPolicyDecides(t *testing.T) {
 	}
 	// The same finding in a low-criticality repository is still urgent (active,
 	// automatable, total) but the table says Attend.
-	d, _ = c.DecideFinding(cel.Finding{ID: "CVE-1", KEV: true, CVSS: 9.8, Criticality: "low"})
+	d, err = c.DecideFinding(cel.Finding{ID: "CVE-1", KEV: true, CVSS: 9.8, Criticality: "low"})
+	if err != nil {
+		t.Fatal(err)
+	}
 	if d.Outcome != Attend {
 		t.Fatalf("%+v", d)
 	}
 	// Nothing known about it: Track.
-	d, _ = c.DecideFinding(cel.Finding{ID: "CVE-2", CVSS: 5})
+	d, err = c.DecideFinding(cel.Finding{ID: "CVE-2", CVSS: 5})
+	if err != nil {
+		t.Fatal(err)
+	}
 	if d.Outcome != Track || d.Priority != "low" || d.Inputs.MissionWellBeing != MissionMedium {
 		t.Fatalf("%+v", d)
 	}
 	// A public exploit, not yet seen in the wild.
-	d, _ = c.DecideFinding(cel.Finding{ID: "CVE-3", ExploitMaturity: "poc", CVSS: 9.1, Criticality: "high"})
+	d, err = c.DecideFinding(cel.Finding{ID: "CVE-3", ExploitMaturity: "poc", CVSS: 9.1, Criticality: "high"})
+	if err != nil {
+		t.Fatal(err)
+	}
 	if d.Inputs.Exploitation != ExploitPoC || d.Inputs.Automatable != AutomatableYes || d.Outcome != Attend {
 		t.Fatalf("%+v", d)
 	}
@@ -139,15 +151,24 @@ func TestMappingAndOverrides(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	d, _ := c.DecideFinding(cel.Finding{ID: "x", KEV: true, Criticality: "high"})
+	d, err := c.DecideFinding(cel.Finding{ID: "x", KEV: true, Criticality: "high"})
+	if err != nil {
+		t.Fatal(err)
+	}
 	if d.Table == Act || d.Outcome != Act || d.Source != "mapping" || d.DueDays != 3 {
 		t.Fatalf("mapping: %+v", d)
 	}
-	d, _ = c.DecideFinding(cel.Finding{ID: "y", Severity: "critical", Labels: map[string]string{"pci": "in-scope"}})
+	d, err = c.DecideFinding(cel.Finding{ID: "y", Severity: "critical", Labels: map[string]string{"pci": "in-scope"}})
+	if err != nil {
+		t.Fatal(err)
+	}
 	if d.Outcome != Act || d.Source != "override" || d.Name != "payments" {
 		t.Fatalf("override: %+v", d)
 	}
-	d, _ = c.DecideFinding(cel.Finding{ID: "z", KEV: true, Criticality: "high", FixAvailability: "no_fix"})
+	d, err = c.DecideFinding(cel.Finding{ID: "z", KEV: true, Criticality: "high", FixAvailability: "no_fix"})
+	if err != nil {
+		t.Fatal(err)
+	}
 	if d.Outcome != Track || d.Name != "no-fix-unreachable" {
 		t.Fatalf("first override wins over the mapping: %+v", d)
 	}

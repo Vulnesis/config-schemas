@@ -19,7 +19,10 @@ func TestCacheCompilesOnce(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	b, _ := c.Program(ContextFinding, "kev")
+	b, err := c.Program(ContextFinding, "kev")
+	if err != nil {
+		t.Fatal(err)
+	}
 	if a != b {
 		t.Error("the second lookup compiled again")
 	}

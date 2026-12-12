@@ -1,14 +1,19 @@
 package cel
 
 import (
+	"io/fs"
 	"os"
-	"path/filepath"
+	"path"
 	"strings"
 	"testing"
 
 	configschemas "github.com/vulnetix/config-schemas"
 	"gopkg.in/yaml.v3"
 )
+
+// repo is the repository root; an fs.FS rejects absolute and ..-escaping
+// paths, so the test reads only the examples tree.
+var repo = os.DirFS("..")
 
 // Every CEL field in the published examples must compile in the env its
 // kind's x-vulnetix annotation names. v1.1.0 shipped `finding.epss >= 0.1`,
@@ -24,9 +29,12 @@ func TestExampleExpressionsCompile(t *testing.T) {
 		if len(meta.CELFields) == 0 {
 			continue
 		}
-		files, _ := filepath.Glob(filepath.Join("..", "examples", kind, "*.yaml"))
+		files, err := fs.Glob(repo, path.Join("examples", kind, "*.yaml"))
+		if err != nil {
+			t.Fatal(err)
+		}
 		for _, f := range files {
-			b, err := os.ReadFile(f)
+			b, err := fs.ReadFile(repo, f)
 			if err != nil {
 				t.Fatal(err)
 			}

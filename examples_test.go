@@ -2,9 +2,8 @@ package configschemas
 
 import (
 	"encoding/json"
-	"os"
+	"io/fs"
 	"path/filepath"
-
 	"sort"
 	"strings"
 	"testing"
@@ -30,7 +29,7 @@ func TestMinimalAndAdvancedExamples(t *testing.T) {
 		root := schemaRoot(t, k)
 		for _, name := range []string{"minimal", "advanced"} {
 			p := filepath.Join("examples", k, name+".yaml")
-			if _, err := os.Stat(p); err != nil {
+			if _, err := fs.Stat(repo, filepath.ToSlash(p)); err != nil {
 				t.Errorf("%s: missing %s", k, p)
 				continue
 			}
@@ -102,7 +101,10 @@ func TestMinimalAndAdvancedExamples(t *testing.T) {
 
 func schemaRoot(t *testing.T, kind string) map[string]any {
 	t.Helper()
-	b, _ := Schema(kind)
+	b, err := Schema(kind)
+	if err != nil {
+		t.Fatal(err)
+	}
 	var root map[string]any
 	if err := json.Unmarshal(b, &root); err != nil {
 		t.Fatal(err)
@@ -112,7 +114,7 @@ func schemaRoot(t *testing.T, kind string) map[string]any {
 
 func rawDocs(t *testing.T, p string) []any {
 	t.Helper()
-	b, err := os.ReadFile(p)
+	b, err := fs.ReadFile(repo, filepath.ToSlash(p))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -325,7 +327,7 @@ func valuesAtPath(v any, path []string) []any {
 }
 
 func fileExists(p string) bool {
-	_, err := os.Stat(p)
+	_, err := fs.Stat(repo, filepath.ToSlash(p))
 	return err == nil
 }
 
