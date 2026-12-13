@@ -144,15 +144,18 @@ func PolicyFromSpec(spec map[string]any) (Policy, error) {
 	}
 	if l, ok := spec["mapping"].([]any); ok {
 		for i, item := range l {
-			m, _ := item.(map[string]any)
+			m, ok := item.(map[string]any)
+			if !ok {
+				return p, fmt.Errorf("mapping[%d]: expected an object, got %T", i, item)
+			}
 			r := MappingRule{}
 			r.Exploitation = strList[Exploitation](m["exploitation"])
 			r.Automatable = strList[Automatable](m["automatable"])
 			r.TechnicalImpact = strList[TechnicalImpact](m["technicalImpact"])
 			r.MissionWellBeing = strList[MissionWellBeing](m["missionWellBeing"])
-			o, _ := str(m["outcome"])
+			o, isStr := str(m["outcome"])
 			r.Outcome = Outcome(o)
-			if r.Outcome.Rank() < 0 {
+			if !isStr || r.Outcome.Rank() < 0 {
 				return p, fmt.Errorf("mapping[%d].outcome: %q is not Track, Track*, Attend or Act", i, o)
 			}
 			p.Mapping = append(p.Mapping, r)
@@ -160,13 +163,16 @@ func PolicyFromSpec(spec map[string]any) (Policy, error) {
 	}
 	if l, ok := spec["overrides"].([]any); ok {
 		for i, item := range l {
-			m, _ := item.(map[string]any)
+			m, ok := item.(map[string]any)
+			if !ok {
+				return p, fmt.Errorf("overrides[%d]: expected an object, got %T", i, item)
+			}
 			r := OverrideRule{}
 			r.Name, _ = str(m["name"])
 			r.When, _ = str(m["when"])
-			o, _ := str(m["outcome"])
+			o, isStr := str(m["outcome"])
 			r.Outcome = Outcome(o)
-			if r.Outcome.Rank() < 0 {
+			if !isStr || r.Outcome.Rank() < 0 {
 				return p, fmt.Errorf("overrides[%d].outcome: %q is not Track, Track*, Attend or Act", i, o)
 			}
 			p.Overrides = append(p.Overrides, r)
@@ -178,7 +184,10 @@ func PolicyFromSpec(spec map[string]any) (Policy, error) {
 			if !known {
 				return p, fmt.Errorf("outcomes.%s: not one of track, trackStar, attend, act", k)
 			}
-			om, _ := v.(map[string]any)
+			om, ok := v.(map[string]any)
+			if !ok {
+				return p, fmt.Errorf("outcomes.%s: expected an object, got %T", k, v)
+			}
 			cur := p.Outcomes[o]
 			if s, ok := str(om["priority"]); ok {
 				cur.Priority = s

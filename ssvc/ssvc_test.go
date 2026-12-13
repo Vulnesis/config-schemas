@@ -227,6 +227,17 @@ func TestValidate(t *testing.T) {
 	if _, err := PolicyFromSpec(map[string]any{"mapping": []any{map[string]any{"outcome": "Defer"}}}); err == nil {
 		t.Error("an unknown outcome must be refused")
 	}
+	for name, spec := range map[string]map[string]any{
+		"mapping[0]":     {"mapping": []any{"Act"}},
+		"overrides[0]":   {"overrides": []any{"kev"}},
+		"outcomes.act":   {"outcomes": map[string]any{"act": "immediate"}},
+		"mapping[0].out": {"mapping": []any{map[string]any{"outcome": 3}}},
+	} {
+		_, err := PolicyFromSpec(spec)
+		if err == nil || !strings.Contains(err.Error(), strings.TrimSuffix(name, ".out")) {
+			t.Errorf("%s: a malformed member must be refused by name, got %v", name, err)
+		}
+	}
 }
 
 // The published examples are policies the package accepts and compiles.
