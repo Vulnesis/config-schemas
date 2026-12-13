@@ -1,1 +1,7 @@
 dist/
+
+# Vulnesis scan output and credentials
+.vulnesis/*
+!.vulnesis/workflow.yaml
+!.vulnesis/license-policy.yaml
+!.vulnesis/memory.yaml
