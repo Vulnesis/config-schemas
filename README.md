@@ -64,7 +64,7 @@ Reference documentation for every kind is at https://docs.vulnes.is (the Platfor
 | `TeaProduct` | v1.6.0 | A product published through the Transparency Exchange API. Its releases and artifacts are published by CI, not declared. |
 | `TeaComponent` | v1.6.0 | A component published through the Transparency Exchange API. |
 | `TeaCollection` | v1.6.0 | The collection of a release CI has published, so an access policy can name it. |
-| `TeaAccessPolicy` | v1.6.0 | Who may read a TEA product, component or collection: private, shared with named organisations, or public. |
+| `TeaAccessPolicy` | v1.6.0 | Who may read a TEA product, component or collection: internal, shared with named organisations, private (any signed-in account), or public. |
 | `TeaPublicationTarget` | v1.6.0 | A remote TEA server registered for mirroring, with its credential. |
 | `Campaign` | v1.6.0 | A remediation campaign: its scope, done criteria, timing, deadline and contributors. Removing it archives the campaign. |
 | `SsvcPolicy` | v1.8.0 | How the tenant makes its CISA SSVC decision (Track, Track*, Attend, Act): how signals become the decision points, table cells read differently, rules that decide by finding or repository, and what each outcome asks. One per tenant. |

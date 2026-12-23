@@ -3,7 +3,7 @@
   "$id": "https://github.com/Vulnetix/config-schemas/releases/download/v0.0.0-dev/TeaAccessPolicy.schema.json",
   "title": "TeaAccessPolicy",
   "x-vulnetix": {"validateOnly":false,"singleton":false,"dependsOn":["TeaProduct","TeaComponent","TeaCollection"],"secrets":[],"celFields":[]},
-  "description": "Who may read one published TEA object: a product, a component or a release's collection. This is the Vulnetix publication overlay's access policy; the TEA consumption API itself does not say who may fetch what. The policy in force for any object is the narrowest one declared anywhere from the object up to its product, so a private product keeps everything beneath it private whatever those objects declare, and widening the product back restores each one to its own declaration. Plan refuses a policy wider than the one its parent enforces. An object no policy covers is private. Removing the document removes the declaration, and the object inherits from its parent again; for a product or component that means private. Mirroring to other TEA servers (publishTo in the publisher API) is not part of this kind, because this server does not mirror yet.",
+  "description": "Who may read one published TEA object: a product, a component or a release's collection. This is the Vulnetix publication overlay's access policy; the TEA consumption API itself does not say who may fetch what. The policy in force for any object is the narrowest one declared anywhere from the object up to its product, from internal (narrowest) through shared and private to public (widest), so an internal product keeps everything beneath it internal whatever those objects declare, and widening the product back restores each one to its own declaration. Plan refuses a policy wider than the one its parent enforces. An object no policy covers is internal. Removing the document removes the declaration, and the object inherits from its parent again; for a product or component that means internal. Mirroring to other TEA servers (publishTo in the publisher API) is not part of this kind, because this server does not mirror yet.",
   "type": "object",
   "required": ["apiVersion", "kind", "metadata", "spec"],
   "additionalProperties": false,
@@ -30,12 +30,12 @@
           "$ref": "common.schema.json#/$defs/name"
         },
         "visibility": {
-          "description": "private: only this organisation may read the object. shared: this organisation and the organisations in sharedWith may read it, and readers must authenticate. public: anyone may read it without authenticating. Public cannot be taken back in practice, because whatever was fetched while it was public stays fetched, so it also needs confirmPublic.",
+          "description": "internal: only this organisation may read the object. shared: this organisation and the organisations in sharedWith may read it, and readers must authenticate. private: anyone signed in to an account may find and read it, whichever organisation they belong to, so it also needs confirmAuthenticated; without that a private policy is applied as internal, which is what private meant before internal existed. public: anyone may read it without authenticating. Public cannot be taken back in practice, because whatever was fetched while it was public stays fetched, so it also needs confirmPublic.",
           "type": "string",
-          "enum": ["private", "shared", "public"]
+          "enum": ["internal", "shared", "private", "public"]
         },
         "sharedWith": {
-          "description": "The organisations entitled to read the object while visibility is shared. Allowed only with shared, so that a later change to private cannot leave a grant standing. Where several levels of the tree declare shared, a reader needs a grant at every level and the earliest expiry applies.",
+          "description": "The organisations entitled to read the object while visibility is shared. Allowed only with shared, so that a later change to another level cannot leave a grant standing. Where several levels of the tree declare shared, a reader needs a grant at every level and the earliest expiry applies.",
           "type": "array",
           "items": {
             "type": "object",
@@ -60,6 +60,10 @@
             }
           }
         },
+        "confirmAuthenticated": {
+          "description": "Goes with visibility private, and only with it: the document's author confirms that every signed-in account may read the object, not only this organisation. Left out or false, the policy is applied as internal. The publisher API asks for the same confirmation with ?confirm=authenticated.",
+          "type": "boolean"
+        },
         "confirmPublic": {
           "description": "Required, and true, when visibility is public: the document's author confirms the object is meant for the open web. The publisher API asks for the same confirmation with ?confirm=public.",
           "type": "boolean"
@@ -72,8 +76,12 @@
           "then": { "required": ["confirmPublic"], "properties": { "confirmPublic": { "const": true } } }
         },
         {
-          "if": { "properties": { "visibility": { "enum": ["private", "public"] } } },
+          "if": { "properties": { "visibility": { "enum": ["internal", "private", "public"] } } },
           "then": { "not": { "required": ["sharedWith"] } }
+        },
+        {
+          "if": { "properties": { "visibility": { "enum": ["internal", "shared", "public"] } } },
+          "then": { "not": { "required": ["confirmAuthenticated"] } }
         }
       ]
     }

@@ -1,0 +1,5 @@
+# confirmAuthenticated goes with private only
+apiVersion: vulnetix.com/v1
+kind: TeaAccessPolicy
+metadata: {name: acme-payments}
+spec: {product: acme-payments, visibility: internal, confirmAuthenticated: true}
