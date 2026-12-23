@@ -5,4 +5,4 @@ metadata:
   name: acme-payments
 spec:
   product: acme-payments
-  visibility: private
+  visibility: internal
