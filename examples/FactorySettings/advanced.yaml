@@ -37,10 +37,12 @@ spec:
     fanoutCap: 6
   systemone:
     model: clef-flash
+    provider_model: ""
     min_confidence: 0.85
     below_threshold: escalate_human
     on_abstain: escalate_human
     fallback: jev
+    fallback_provider_model: ""
     retention: full_400d
     override: true
   pix:
