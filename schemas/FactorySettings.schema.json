@@ -257,6 +257,13 @@
               ],
               "default": "clef-flash"
             },
+            "provider_model": {
+              "description": "Which decision model of OpenRouter answers, as its id (typesafe/jev-1.16). It applies only while the organisation decides with its own OpenRouter key, and is empty otherwise. Changing it needs systemone.min_confidence set for the new model.",
+              "type": "string",
+              "maxLength": 201,
+              "pattern": "^(~?[A-Za-z0-9][A-Za-z0-9._:/-]{0,199})?$",
+              "default": ""
+            },
             "min_confidence": {
               "description": "The confidence below which a System One decision is not taken on its own.",
               "type": "number",
@@ -294,6 +301,13 @@
                 "none"
               ],
               "default": "jev"
+            },
+            "fallback_provider_model": {
+              "description": "The same for systemone.fallback: which decision model of OpenRouter answers when the fallback is the organisation's own OpenRouter key. Empty otherwise.",
+              "type": "string",
+              "maxLength": 201,
+              "pattern": "^(~?[A-Za-z0-9][A-Za-z0-9._:/-]{0,199})?$",
+              "default": ""
             },
             "retention": {
               "description": "How System One decisions are kept: in full for 400 days, as hashes only, or for 30 days.",

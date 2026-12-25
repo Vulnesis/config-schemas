@@ -1,0 +1,8 @@
+# systemone.provider_model must be a model id
+apiVersion: vulnetix.com/v1
+kind: FactorySettings
+metadata:
+  name: default
+spec:
+  systemone:
+    provider_model: jev 1.16
