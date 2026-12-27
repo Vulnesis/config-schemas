@@ -64,10 +64,42 @@ func TestDiffAllowsWidening(t *testing.T) {
 		// A condition gated on a newly added enum value only constrains
 		// documents the old schema refused.
 		{`{"properties":{"t":{"enum":["a"]}},"allOf":[{"x":1}]}`, `{"properties":{"t":{"enum":["a","b"]}},"allOf":[{"if":{"properties":{"t":{"const":"b"}}},"then":{"required":["x"]}},{"x":1}]}`},
+		// A condition that applies only where a new property is present, when
+		// the old schema refused unknown properties.
+		{`{"additionalProperties":false,"properties":{"t":{}}}`, `{"additionalProperties":false,"properties":{"t":{},"d":{}},"allOf":[{"if":{"properties":{"d":{"enum":["x"]}},"required":["d"]},"then":{"properties":{"t":{"enum":["a"]}}}}]}`},
+		// A condition that only forbids a new property, beside an old one that
+		// now also covers a new enum value.
+		{`{"additionalProperties":false,"properties":{"v":{"enum":["a","b"]},"s":{}},"allOf":[{"if":{"properties":{"v":{"enum":["a"]}}},"then":{"not":{"required":["s"]}}}]}`,
+			`{"additionalProperties":false,"properties":{"v":{"enum":["n","a","b"]},"s":{},"c":{}},"allOf":[{"if":{"properties":{"v":{"enum":["n","a"]}}},"then":{"not":{"required":["s"]}}},{"if":{"properties":{"v":{"enum":["n","b"]}}},"then":{"not":{"required":["c"]}}}]}`},
 	}
 	for _, c := range cases {
 		if got := diffJSON(t, c[0], c[1]); len(got) != 0 {
 			t.Errorf("%s -> %s: %v", c[0], c[1], got)
+		}
+	}
+}
+
+// Conditions that look like the compatible ones but reach a document the old
+// schema accepted.
+func TestDiffFindsNarrowingConditions(t *testing.T) {
+	const closed = `{"additionalProperties":false,"properties":{"t":{},"v":{"enum":["a","b"]}}`
+	cases := map[string][2]string{
+		"old schema was open": {`{"properties":{"t":{}}}`,
+			`{"properties":{"t":{},"d":{}},"allOf":[{"if":{"required":["d"]},"then":{"required":["t"]}}]}`},
+		"if does not require the new property": {closed + `}`,
+			`{"additionalProperties":false,"properties":{"t":{},"d":{},"v":{"enum":["a","b"]}},"allOf":[{"if":{"properties":{"d":{"const":"x"}}},"then":{"required":["t"]}}]}`},
+		"else reaches documents without it": {closed + `}`,
+			`{"additionalProperties":false,"properties":{"t":{},"d":{},"v":{"enum":["a","b"]}},"allOf":[{"if":{"required":["d"]},"then":{},"else":{"required":["t"]}}]}`},
+		"forbids an old property": {closed + `}`,
+			closed + `,"allOf":[{"if":{"properties":{"v":{"enum":["a"]}}},"then":{"not":{"required":["t"]}}}]}`},
+		"forbids more than the new property": {closed + `}`,
+			`{"additionalProperties":false,"properties":{"t":{},"d":{},"v":{"enum":["a","b"]}},"allOf":[{"if":{"properties":{"v":{"enum":["a"]}}},"then":{"not":{"required":["d"]},"required":["t"]}}]}`},
+		"old condition gained an old value": {closed + `,"allOf":[{"if":{"properties":{"v":{"enum":["a"]}}},"then":{"required":["t"]}}]}`,
+			`{"additionalProperties":false,"properties":{"t":{},"d":{},"v":{"enum":["a","b"]}},"allOf":[{"if":{"properties":{"v":{"enum":["a","b"]}}},"then":{"required":["t"]}},{"if":{"required":["d"]},"then":{}}]}`},
+	}
+	for name, c := range cases {
+		if got := strings.Join(diffJSON(t, c[0], c[1]), "\n"); !strings.Contains(got, "allOf changed length") {
+			t.Errorf("%s: got %q", name, got)
 		}
 	}
 }
