@@ -1,0 +1,5 @@
+# only content rules can read an answer
+apiVersion: vulnetix.com/v1
+kind: AiFirewallPolicy
+spec:
+  guardrails: [{name: a, ruleType: tool_deny, action: block, pattern: Bash, direction: answer}]

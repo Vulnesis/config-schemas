@@ -58,6 +58,7 @@ spec:
       ruleType: pii_redact
       action: redact
       priority: 20
+      direction: both
     - name: sealed-blocks
       ruleType: delimiter_integrity
       action: block
