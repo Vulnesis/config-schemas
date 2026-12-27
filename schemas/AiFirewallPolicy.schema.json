@@ -95,7 +95,7 @@
           }
         },
         "guardrails": {
-          "description": "Rules the gateway applies to each request, reconciled by name, so names must be unique. Content rules match what a request says; capability rules match the tools, MCP servers and skills it offers and the client sending it.",
+          "description": "Rules the gateway applies to each request, reconciled by name, so names must be unique. Content rules match what a request says, and with direction also what the model answers; capability rules match the tools, MCP servers and skills it offers and the client sending it.",
           "type": "array",
           "items": { "$ref": "#/$defs/guardrail" }
         },
@@ -166,6 +166,12 @@
           "minimum": 0
         },
         "enabled": { "type": "boolean", "default": true },
+        "direction": {
+          "description": "What a blocked_pattern or pii_redact rule reads: the request, the model's answer, or both. In an answer it reads the text and the arguments of tool calls, not the model's reasoning. In a streamed answer a match longer than 256 characters can be missed, and a block ends the stream with an error.",
+          "type": "string",
+          "enum": ["request", "answer", "both"],
+          "default": "request"
+        },
         "when": {
           "description": "A CEL condition over the request variables (provider, model, client, tools, mcpServers, skills, now). The rule applies only to requests for which it is true; left out, it applies to every request. For an expression rule it is the match itself, and is required. A rule whose condition fails to evaluate is skipped and named in the decision's skipped list.",
           "$ref": "common.schema.json#/$defs/celExpression"
@@ -200,6 +206,10 @@
         {
           "if": { "properties": { "ruleType": { "const": "blocked_pattern" } } },
           "then": { "required": ["pattern"], "properties": { "pattern": { "pattern": "\\S" } } }
+        },
+        {
+          "if": { "properties": { "direction": { "enum": ["answer", "both"] } }, "required": ["direction"] },
+          "then": { "properties": { "ruleType": { "enum": ["blocked_pattern", "pii_redact"] } } }
         },
         {
           "if": { "properties": { "ruleType": { "const": "delimiter_integrity" } } },

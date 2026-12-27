@@ -16,7 +16,7 @@ Reference documentation for every kind is at https://docs.vulnes.is (the Platfor
 | `LicensePolicy` | v1.1.0 | Licence categories, severities, scopes and per-project overrides. Also valid as the flat `.vulnetix/license-policy.yaml`. |
 | `PackageFirewallPolicy` | v1.1.0 | Package firewall thresholds, blocks, mode, per-ecosystem modes and mirrors. One per tenant. |
 | `PackageList` | v1.1.0 | Allow or deny list entries, as purls, including namespace entries such as `pkg:npm/@acme/*`. |
-| `AiFirewallPolicy` | v1.1.0 | Providers, models, guardrails, capability lists and hold for review. The `.vulnetix/ai-firewall.yaml` document. One per tenant. |
+| `AiFirewallPolicy` | v1.1.0 | Providers, models, guardrails, capability lists and hold for review. The `.vulnetix/ai-firewall.yaml` document. One per tenant. Since v1.22.0 a `blocked_pattern` or `pii_redact` rule may read the model's answer (`direction`). |
 | `AiProvider` | v1.1.0 | A custom AI Firewall provider. |
 | `AiGovernanceList` | v1.1.0 | A tool, MCP server, skill or client allow or deny list. |
 | `RiskStrategy` | v1.1.0 | An ordered risk prioritisation strategy. |
