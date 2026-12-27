@@ -19,6 +19,7 @@ import (
 	"flag"
 	"fmt"
 	"io/fs"
+	"maps"
 	"os"
 	"path/filepath"
 	"regexp"
@@ -447,15 +448,22 @@ func num(v any) *float64 {
 	return nil
 }
 
-// onlyGatedAdditions reports whether na is oa plus conditions of the form
-// {"if": {"properties": {"p": {"const": v}}}, "then": ...} where v is a value
-// the old schema's enum for p did not allow. Every old item must still be
-// present unchanged.
+// onlyGatedAdditions reports whether na is oa plus conditions that cannot
+// refuse a document the old schema accepted. Every old item must still be
+// present, unchanged but for enum values its "if" gained that the old schema
+// refused. An added condition is one of:
+//
+//   - {"if": {"properties": {"p": {"const": v}}}, "then": ...} where v is a
+//     value the old schema's enum for p did not allow;
+//   - one that is about a property the old schema refused (newPropertyOnly).
 func onlyGatedAdditions(old map[string]any, oa, na []any) bool {
 	key := func(v any) string { b, _ := json.Marshal(v); return string(b) }
+	oldProps, _ := old["properties"].(map[string]any)
+	pruned := make([]any, len(na))
 	have := map[string]int{}
-	for _, v := range na {
-		have[key(v)]++
+	for i, v := range na {
+		pruned[i] = pruneNewEnumValues(oldProps, v)
+		have[key(pruned[i])]++
 	}
 	for _, v := range oa {
 		if have[key(v)] == 0 {
@@ -463,14 +471,16 @@ func onlyGatedAdditions(old map[string]any, oa, na []any) bool {
 		}
 		have[key(v)]--
 	}
-	oldProps, _ := old["properties"].(map[string]any)
-	for _, v := range na {
-		k := key(v)
+	for i, v := range na {
+		k := key(pruned[i])
 		if have[k] == 0 {
 			continue
 		}
 		have[k]--
 		m, _ := v.(map[string]any)
+		if newPropertyOnly(old, m) {
+			continue
+		}
 		cond, _ := m["if"].(map[string]any)
 		props, _ := cond["properties"].(map[string]any)
 		if len(props) != 1 {
@@ -495,4 +505,78 @@ func onlyGatedAdditions(old map[string]any, oa, na []any) bool {
 		}
 	}
 	return true
+}
+
+// newPropertyOnly reports whether the condition m can only refuse documents
+// that carry a property the old schema refused: old is closed and does not list
+// it, and m either applies only where that property is present ("if" requires
+// it) or does nothing but forbid it ("then" is {"not": {"required": [p]}}).
+func newPropertyOnly(old, m map[string]any) bool {
+	if old["additionalProperties"] != false || old["patternProperties"] != nil {
+		return false
+	}
+	for k := range m {
+		if k != "if" && k != "then" {
+			return false
+		}
+	}
+	oldProps, _ := old["properties"].(map[string]any)
+	cond, _ := m["if"].(map[string]any)
+	for p := range strSet(cond["required"]) {
+		if _, known := oldProps[p]; !known {
+			return true
+		}
+	}
+	then, _ := m["then"].(map[string]any)
+	not, _ := then["not"].(map[string]any)
+	req := strSet(not["required"])
+	if len(then) != 1 || len(not) != 1 || len(req) != 1 {
+		return false
+	}
+	for p := range req {
+		if _, known := oldProps[p]; known {
+			return false
+		}
+	}
+	return true
+}
+
+// pruneNewEnumValues returns the condition v without the values in its
+// "if"/"properties"/p/"enum" lists that the old schema's enum for p refused. No
+// document the old schema accepted has such a value, so for those documents the
+// result means the same as v.
+func pruneNewEnumValues(oldProps map[string]any, v any) any {
+	m, _ := v.(map[string]any)
+	cond, _ := m["if"].(map[string]any)
+	props, _ := cond["properties"].(map[string]any)
+	if len(props) == 0 {
+		return v
+	}
+	newProps := maps.Clone(props)
+	for p, c := range props {
+		cm, _ := c.(map[string]any)
+		vals, ok := cm["enum"].([]any)
+		op, _ := oldProps[p].(map[string]any)
+		oldEnum, ok2 := op["enum"].([]any)
+		if !ok || !ok2 {
+			continue
+		}
+		allowed := map[string]bool{}
+		for _, e := range oldEnum {
+			allowed[fmt.Sprint(e)] = true
+		}
+		kept := []any{}
+		for _, e := range vals {
+			if allowed[fmt.Sprint(e)] {
+				kept = append(kept, e)
+			}
+		}
+		nc := maps.Clone(cm)
+		nc["enum"] = kept
+		newProps[p] = nc
+	}
+	newCond, out := maps.Clone(cond), maps.Clone(m)
+	newCond["properties"] = newProps
+	out["if"] = newCond
+	return out
 }
