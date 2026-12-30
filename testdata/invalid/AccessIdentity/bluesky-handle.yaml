@@ -1,0 +1,8 @@
+# a handle can move to somebody else; the DID cannot
+apiVersion: vulnetix.com/v1
+kind: AccessIdentity
+metadata:
+  name: x
+spec:
+  member: sam@acme.example
+  links: [{type: bluesky, subject: kim.bsky.social}]

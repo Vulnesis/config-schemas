@@ -1,0 +1,8 @@
+# DSA keys are too weak
+apiVersion: vulnetix.com/v1
+kind: AccessIdentity
+metadata:
+  name: x
+spec:
+  member: sam@acme.example
+  links: [{type: ssh, publicKey: ssh-dss AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA}]

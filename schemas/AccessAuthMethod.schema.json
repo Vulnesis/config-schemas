@@ -47,7 +47,7 @@
           "maxLength": 128
         },
         "type": {
-          "description": "vulnesis: the person's Vulnesis account; every member is linked already. oidc: your own OpenID Connect provider, in a browser or with a token a machine sends. tailscale: a tailnet's own provider, tsidp. wireguard: the key of the tunnel the request came through; self-hosted only, because the broker must be the end of the tunnel. cidr: a network, whose callers share one identity. header: a key in a header. hmac: a signature over the request. none: no proof; callers are logged by address and user agent, and only rules with who.anonymous let them in.",
+          "description": "vulnesis: the person's Vulnesis account; every member is linked already. oidc: your own OpenID Connect provider, in a browser or with a token a machine sends. tailscale: a tailnet's own provider, tsidp. wireguard: the key of the tunnel the request came through; self-hosted only, because the broker must be the end of the tunnel. cidr: a network, whose callers share one identity. header: a key in a header. hmac: a signature over the request. saml: your own SAML 2.0 provider, in a browser. ssh: an SSH key, by a signature that ssh-keygen makes, in a browser or for each request. nostr: a Nostr key, by a browser extension or a NIP-98 event for each request. bluesky: a Bluesky or other AT Protocol account. did: a did:key, did:web or did:plc, by a token its key signs. sqrl: a SQRL client. none: no proof; callers are logged by address and user agent, and only rules with who.anonymous let them in.",
           "type": "string",
           "enum": [
             "vulnesis",
@@ -57,6 +57,12 @@
             "cidr",
             "header",
             "hmac",
+            "saml",
+            "ssh",
+            "nostr",
+            "bluesky",
+            "did",
+            "sqrl",
             "none"
           ]
         },
@@ -222,6 +228,70 @@
               "$ref": "#/$defs/subject"
             }
           }
+        },
+        "saml": {
+          "description": "Settings for type saml. Give the provider https://access.vulnes.is/.access/saml as the entity id (audience) and https://access.vulnes.is/.access/callback as the reply address (ACS), or the same paths at a self-hosted broker's own address. The provider must sign the assertion with SHA-256 or better and must not encrypt it. Only sign-ins that begin at the broker are accepted.",
+          "type": "object",
+          "required": [
+            "issuer",
+            "signInUrl",
+            "certificates"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "issuer": {
+              "description": "The provider's entity id, exactly as its answers write it.",
+              "type": "string",
+              "pattern": "^\\S+$",
+              "maxLength": 512
+            },
+            "signInUrl": {
+              "description": "Where the provider takes sign-in requests by redirect.",
+              "type": "string",
+              "pattern": "^https://[^#\\s]+$",
+              "maxLength": 2048
+            },
+            "certificates": {
+              "description": "The provider's signing certificates, in base64 without the BEGIN and END lines. Two while it changes them.",
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 5,
+              "uniqueItems": true,
+              "items": {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9+/]{100,}={0,2}$",
+                "maxLength": 8192
+              }
+            },
+            "subjectAttribute": {
+              "description": "The attribute that says who it is. Left out: the NameID, which must not be a transient one.",
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 512
+            },
+            "groupsAttribute": {
+              "description": "The attribute that holds the caller's groups. Left out: none are read.",
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 512
+            }
+          }
+        },
+        "bluesky": {
+          "description": "Settings for type bluesky. Left out: accounts at bsky.social.",
+          "type": "object",
+          "required": [
+            "server"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "server": {
+              "description": "The sign-in server of the accounts, when it is not https://bsky.social. An account signs in only at the server that its own data server names.",
+              "type": "string",
+              "pattern": "^https://[A-Za-z0-9.-]+$",
+              "maxLength": 253
+            }
+          }
         }
       },
       "allOf": [
@@ -262,6 +332,16 @@
                 {
                   "required": [
                     "hmac"
+                  ]
+                },
+                {
+                  "required": [
+                    "saml"
+                  ]
+                },
+                {
+                  "required": [
+                    "bluesky"
                   ]
                 }
               ]
@@ -304,6 +384,16 @@
                   "required": [
                     "hmac"
                   ]
+                },
+                {
+                  "required": [
+                    "saml"
+                  ]
+                },
+                {
+                  "required": [
+                    "bluesky"
+                  ]
                 }
               ]
             }
@@ -344,6 +434,16 @@
                 {
                   "required": [
                     "hmac"
+                  ]
+                },
+                {
+                  "required": [
+                    "saml"
+                  ]
+                },
+                {
+                  "required": [
+                    "bluesky"
                   ]
                 }
               ]
@@ -388,6 +488,16 @@
                   "required": [
                     "hmac"
                   ]
+                },
+                {
+                  "required": [
+                    "saml"
+                  ]
+                },
+                {
+                  "required": [
+                    "bluesky"
+                  ]
                 }
               ]
             }
@@ -428,6 +538,16 @@
                 {
                   "required": [
                     "hmac"
+                  ]
+                },
+                {
+                  "required": [
+                    "saml"
+                  ]
+                },
+                {
+                  "required": [
+                    "bluesky"
                   ]
                 }
               ]
@@ -470,6 +590,16 @@
                   "required": [
                     "hmac"
                   ]
+                },
+                {
+                  "required": [
+                    "saml"
+                  ]
+                },
+                {
+                  "required": [
+                    "bluesky"
+                  ]
                 }
               ]
             }
@@ -510,6 +640,327 @@
                 {
                   "required": [
                     "header"
+                  ]
+                },
+                {
+                  "required": [
+                    "saml"
+                  ]
+                },
+                {
+                  "required": [
+                    "bluesky"
+                  ]
+                }
+              ]
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "saml"
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "required": [
+              "saml"
+            ],
+            "not": {
+              "anyOf": [
+                {
+                  "required": [
+                    "oidc"
+                  ]
+                },
+                {
+                  "required": [
+                    "tailscale"
+                  ]
+                },
+                {
+                  "required": [
+                    "cidr"
+                  ]
+                },
+                {
+                  "required": [
+                    "header"
+                  ]
+                },
+                {
+                  "required": [
+                    "hmac"
+                  ]
+                },
+                {
+                  "required": [
+                    "bluesky"
+                  ]
+                }
+              ]
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "ssh"
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "not": {
+              "anyOf": [
+                {
+                  "required": [
+                    "oidc"
+                  ]
+                },
+                {
+                  "required": [
+                    "tailscale"
+                  ]
+                },
+                {
+                  "required": [
+                    "cidr"
+                  ]
+                },
+                {
+                  "required": [
+                    "header"
+                  ]
+                },
+                {
+                  "required": [
+                    "hmac"
+                  ]
+                },
+                {
+                  "required": [
+                    "saml"
+                  ]
+                },
+                {
+                  "required": [
+                    "bluesky"
+                  ]
+                }
+              ]
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "nostr"
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "not": {
+              "anyOf": [
+                {
+                  "required": [
+                    "oidc"
+                  ]
+                },
+                {
+                  "required": [
+                    "tailscale"
+                  ]
+                },
+                {
+                  "required": [
+                    "cidr"
+                  ]
+                },
+                {
+                  "required": [
+                    "header"
+                  ]
+                },
+                {
+                  "required": [
+                    "hmac"
+                  ]
+                },
+                {
+                  "required": [
+                    "saml"
+                  ]
+                },
+                {
+                  "required": [
+                    "bluesky"
+                  ]
+                }
+              ]
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "bluesky"
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "not": {
+              "anyOf": [
+                {
+                  "required": [
+                    "oidc"
+                  ]
+                },
+                {
+                  "required": [
+                    "tailscale"
+                  ]
+                },
+                {
+                  "required": [
+                    "cidr"
+                  ]
+                },
+                {
+                  "required": [
+                    "header"
+                  ]
+                },
+                {
+                  "required": [
+                    "hmac"
+                  ]
+                },
+                {
+                  "required": [
+                    "saml"
+                  ]
+                }
+              ]
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "did"
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "not": {
+              "anyOf": [
+                {
+                  "required": [
+                    "oidc"
+                  ]
+                },
+                {
+                  "required": [
+                    "tailscale"
+                  ]
+                },
+                {
+                  "required": [
+                    "cidr"
+                  ]
+                },
+                {
+                  "required": [
+                    "header"
+                  ]
+                },
+                {
+                  "required": [
+                    "hmac"
+                  ]
+                },
+                {
+                  "required": [
+                    "saml"
+                  ]
+                },
+                {
+                  "required": [
+                    "bluesky"
+                  ]
+                }
+              ]
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "sqrl"
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "not": {
+              "anyOf": [
+                {
+                  "required": [
+                    "oidc"
+                  ]
+                },
+                {
+                  "required": [
+                    "tailscale"
+                  ]
+                },
+                {
+                  "required": [
+                    "cidr"
+                  ]
+                },
+                {
+                  "required": [
+                    "header"
+                  ]
+                },
+                {
+                  "required": [
+                    "hmac"
+                  ]
+                },
+                {
+                  "required": [
+                    "saml"
+                  ]
+                },
+                {
+                  "required": [
+                    "bluesky"
                   ]
                 }
               ]
@@ -553,6 +1004,16 @@
                 {
                   "required": [
                     "hmac"
+                  ]
+                },
+                {
+                  "required": [
+                    "saml"
+                  ]
+                },
+                {
+                  "required": [
+                    "bluesky"
                   ]
                 }
               ]
