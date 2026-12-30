@@ -334,6 +334,55 @@ func (c CBOMComponent) vars(clock time.Time) map[string]any {
 	}
 }
 
+// Access is one request to the Access Broker. The broker itself evaluates in
+// TypeScript; this is for plan, the console's rule tester and the vectors.
+type Access struct {
+	Host         string              `json:"host" yaml:"host"`
+	Method       string              `json:"method" yaml:"method"`
+	Path         string              `json:"path" yaml:"path"`
+	Headers      map[string]string   `json:"headers" yaml:"headers"`
+	Query        map[string]string   `json:"query" yaml:"query"`
+	Body         string              `json:"body" yaml:"body"`
+	IP           string              `json:"ip" yaml:"ip"`
+	Country      string              `json:"country" yaml:"country"`
+	ASN          int64               `json:"asn" yaml:"asn"`
+	Identity     string              `json:"identity" yaml:"identity"`
+	Email        string              `json:"email" yaml:"email"`
+	Groups       []string            `json:"groups" yaml:"groups"`
+	Role         string              `json:"role" yaml:"role"`
+	SignedInWith string              `json:"signedInWith" yaml:"signedInWith"`
+	Claims       map[string][]string `json:"claims" yaml:"claims"`
+	Now          time.Time           `json:"now" yaml:"now"`
+}
+
+// Context implements Input.
+func (Access) Context() Context { return ContextAccess }
+
+func (a Access) vars(clock time.Time) map[string]any {
+	claims := a.Claims
+	if claims == nil {
+		claims = map[string][]string{}
+	}
+	return map[string]any{
+		"host":         a.Host,
+		"method":       a.Method,
+		"path":         a.Path,
+		"headers":      labelMap(a.Headers),
+		"query":        labelMap(a.Query),
+		"body":         a.Body,
+		"ip":           a.IP,
+		"country":      a.Country,
+		"asn":          a.ASN,
+		"identity":     a.Identity,
+		"email":        a.Email,
+		"groups":       strs(a.Groups),
+		"role":         a.Role,
+		"signedInWith": a.SignedInWith,
+		"claims":       claims,
+		"now":          orNow(a.Now, clock),
+	}
+}
+
 // strs turns a nil slice into an empty one, so an absent list is [] in an
 // expression rather than a value the adapter has to special-case.
 func strs(s []string) []string {

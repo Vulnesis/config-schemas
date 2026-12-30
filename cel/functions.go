@@ -42,7 +42,8 @@ type Function struct {
 	Doc       string
 }
 
-// Functions lists the custom functions, available in every context.
+// Functions lists the custom functions, available in every context but access,
+// which has only glob (see notInAccess).
 func Functions() []Function {
 	return []Function{
 		{"`string.glob(pattern string) bool`", "Glob match over the whole string. `*` is any run of characters except `/`, `**` is any run including `/`, `**/` is zero or more directories, `?` is one character except `/`. Everything else is literal. The same dialect as factory trigger conditions."},

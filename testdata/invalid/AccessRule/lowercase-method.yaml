@@ -1,0 +1,8 @@
+# HTTP methods are in upper case
+apiVersion: vulnetix.com/v1
+kind: AccessRule
+metadata:
+  name: r
+spec:
+  effect: allow
+  request: {methods: [get]}

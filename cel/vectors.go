@@ -93,6 +93,8 @@ func DecodeInput(ctx Context, node map[string]any) (Input, error) {
 		return decodeAs[CVE](node)
 	case ContextCBOM:
 		return decodeAs[CBOMComponent](node)
+	case ContextAccess:
+		return decodeAs[Access](node)
 	}
 	return nil, fmt.Errorf("unknown context %q", ctx)
 }

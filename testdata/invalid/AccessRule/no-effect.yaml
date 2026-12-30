@@ -1,0 +1,7 @@
+# a rule allows or denies
+apiVersion: vulnetix.com/v1
+kind: AccessRule
+metadata:
+  name: r
+spec:
+  apps: [wiki]

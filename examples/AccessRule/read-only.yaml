@@ -1,0 +1,11 @@
+# Contractors may look at everything and change nothing.
+apiVersion: vulnetix.com/v1
+kind: AccessRule
+metadata:
+  name: contractors-read-only
+spec:
+  effect: deny
+  who:
+    groups: [contractors]
+  request:
+    methods: [POST, PUT, PATCH, DELETE]

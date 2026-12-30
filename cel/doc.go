@@ -16,12 +16,12 @@ func Markdown() string {
 		b.WriteString(MarkdownContext(ctx))
 		b.WriteString("\n")
 	}
-	b.WriteString("### Functions\n\nAvailable in every context, alongside the [CEL standard library](https://github.com/google/cel-spec/blob/master/doc/langdef.md#list-of-standard-definitions).\n\n")
+	b.WriteString("### Functions\n\nAvailable in every context, alongside the [CEL standard library](https://github.com/google/cel-spec/blob/master/doc/langdef.md#list-of-standard-definitions). The `access` context has only `glob`, and no `matches`.\n\n")
 	b.WriteString("| Function | Description |\n|---|---|\n")
 	for _, f := range Functions() {
 		fmt.Fprintf(&b, "| %s | %s |\n", f.Signature, cell(f.Doc))
 	}
-	b.WriteString("\n### When a rule cannot be evaluated\n\nThe library reports a compile or evaluation error and nothing more. What a rule does with it differs by runtime. The factory gate and a cryptography policy fail closed; every other rule fails open or is skipped.\n\n")
+	b.WriteString("\n### When a rule cannot be evaluated\n\nThe library reports a compile or evaluation error and nothing more. What a rule does with it differs by runtime. The factory gate, a cryptography policy and the Access Broker fail closed; every other rule fails open or is skipped.\n\n")
 	b.WriteString("| Runtime | Field | On an error |\n|---|---|---|\n")
 	for _, r := range Runtimes() {
 		fmt.Fprintf(&b, "| %s | %s | %s |\n", r.Name, r.Where, cell(r.OnError))

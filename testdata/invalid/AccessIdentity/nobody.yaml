@@ -1,0 +1,7 @@
+# links must belong to a member or a service account
+apiVersion: vulnetix.com/v1
+kind: AccessIdentity
+metadata:
+  name: sam
+spec:
+  groups: [operators]

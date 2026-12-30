@@ -1,0 +1,8 @@
+# the upstream is a scheme, host and port, never a path
+apiVersion: vulnetix.com/v1
+kind: AccessApp
+metadata:
+  name: wiki
+spec:
+  upstream: {url: https://wiki.internal.example/base}
+  methods: [vulnesis]

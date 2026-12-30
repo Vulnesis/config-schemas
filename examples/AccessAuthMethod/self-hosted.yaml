@@ -1,0 +1,14 @@
+# For a broker at the end of a WireGuard tunnel, and an app that anybody may see.
+apiVersion: vulnetix.com/v1
+kind: AccessAuthMethod
+metadata:
+  name: tunnel
+spec:
+  type: wireguard
+---
+apiVersion: vulnetix.com/v1
+kind: AccessAuthMethod
+metadata:
+  name: anybody
+spec:
+  type: none

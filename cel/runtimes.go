@@ -25,7 +25,7 @@ func Runtimes() []Runtime {
 		{
 			Name:    "Factory gate (vdb-site)",
 			Where:   "`JailPolicy` rule `when`, in a workflow gate node",
-			OnError: "The only runtime that fails closed. A `when` that does not compile or fails on a finding makes the rule breach, and its label says it could not be evaluated. So does a scan that kept fewer findings than it found, unless the count over the kept ones already breaches. A rule with `onBreach: WARN` does not fail the gate.",
+			OnError: "Fails closed. A `when` that does not compile or fails on a finding makes the rule breach, and its label says it could not be evaluated. So does a scan that kept fewer findings than it found, unless the count over the kept ones already breaches. A rule with `onBreach: WARN` does not fail the gate.",
 		},
 		{
 			Name:    "Risk prioritisation (vdb-site)",
@@ -56,6 +56,11 @@ func Runtimes() []Runtime {
 			Name:    "AI firewall",
 			Where:   "`AiFirewallPolicy` rule `when`",
 			OnError: "The rule is skipped and named in the decision's skipped list with the error. The gateway does not block or flag on a condition it could not evaluate.",
+		},
+		{
+			Name:    "Access Broker",
+			Where:   "`AccessRule` `when` and `AccessProvider` `match[].when`",
+			OnError: "Fails closed. The condition counts against the caller: true for a rule that denies, false for one that allows. A provider's entry does not match, and a request that no provider matches is refused. An input past a variable's bound is such an error, but only for an expression that reads that variable.",
 		},
 	}
 }

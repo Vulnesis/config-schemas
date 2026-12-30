@@ -55,7 +55,7 @@ func TestExampleExpressionsCompile(t *testing.T) {
 			}
 		}
 	}
-	for _, c := range []Context{ContextFinding, ContextPackage, ContextRequest, ContextCVE} {
+	for _, c := range []Context{ContextFinding, ContextPackage, ContextRequest, ContextCVE, ContextAccess} {
 		if checked[c] == 0 {
 			t.Errorf("no %s expression found in the examples; an advanced example should carry one", c)
 		}

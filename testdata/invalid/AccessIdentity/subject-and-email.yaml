@@ -1,0 +1,8 @@
+# an account is named by its subject or its email address, not both
+apiVersion: vulnetix.com/v1
+kind: AccessIdentity
+metadata:
+  name: sam
+spec:
+  member: sam@acme.example
+  links: [{type: oidc, issuer: https://idp.example, subject: a, email: sam@acme.example}]

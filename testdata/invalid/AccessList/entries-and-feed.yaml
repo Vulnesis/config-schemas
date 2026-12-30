@@ -1,0 +1,9 @@
+# a list is written here or read from a feed
+apiVersion: vulnetix.com/v1
+kind: AccessList
+metadata:
+  name: l
+spec:
+  use: deny
+  entries: [192.0.2.66]
+  feed: blocklistde

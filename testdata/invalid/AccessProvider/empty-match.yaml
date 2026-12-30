@@ -1,0 +1,7 @@
+# an entry without a sign would fit everything
+apiVersion: vulnetix.com/v1
+kind: AccessProvider
+metadata:
+  name: api
+spec:
+  match: [{}]

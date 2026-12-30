@@ -24,11 +24,14 @@ const (
 	// ContextCBOM is for the cryptography policy of a ComplianceTarget, over
 	// one component of a Cryptography Bill of Materials.
 	ContextCBOM Context = "cbom"
+	// ContextAccess is for the Access Broker: an AccessRule's condition and an
+	// AccessProvider's sign, over one request.
+	ContextAccess Context = "access"
 )
 
 // Contexts lists every context in documentation order.
 func Contexts() []Context {
-	return []Context{ContextFinding, ContextPackage, ContextRequest, ContextEvent, ContextCVE, ContextCBOM}
+	return []Context{ContextFinding, ContextPackage, ContextRequest, ContextEvent, ContextCVE, ContextCBOM, ContextAccess}
 }
 
 // CEL type names used in the tables.
@@ -53,6 +56,10 @@ const (
 	lenName = 512
 	lenPurl = 2048
 	lenPath = 1024
+	// lenHeader is the longest header, query value or path a request brings.
+	lenHeader = 4096
+	// lenBody is as much of a body as the Access Broker looks at.
+	lenBody = 65536
 )
 
 // Variable describes one variable of a context.
@@ -202,6 +209,26 @@ var variables = map[Context][]Variable{
 		{Name: "confidence", Type: typeString, MaxLen: lenEnum, Doc: "How sure the detection is: `high`, `medium`, `low`, or empty."},
 		{Name: "repo", Type: typeString, MaxLen: lenName, Doc: "Repository full name, `owner/name`, of the scan the component was found in."},
 		{Name: "branch", Type: typeString, MaxLen: lenName, Doc: "Branch of that scan."},
+		nowVar,
+	},
+	// smart-access-broker src/filters.ts Facts. The broker runs on
+	// @bufbuild/cel, not on this package, and runs the same golden vectors.
+	ContextAccess: {
+		{Name: "host", Type: typeString, MaxLen: lenID, Doc: "The name the client used, in lower case and without a port."},
+		{Name: "method", Type: typeString, MaxLen: lenEnum, Doc: "HTTP method, upper case."},
+		{Name: "path", Type: typeString, MaxLen: lenHeader, Doc: "The path as the client wrote it, without the query. Percent-encoding is kept, so prefer the rule's own `request.paths`, which reads a path the way the app will."},
+		{Name: "headers", Type: typeLabelMap, MaxLen: lenHeader, MaxItems: 128, Doc: "Headers by lower-case name. `authorization` holds only the scheme, such as `Bearer`, and `cookie` is never there. Test with `'x-team' in headers` first: a missing one is an error."},
+		{Name: "query", Type: typeLabelMap, MaxLen: lenHeader, MaxItems: 128, Doc: "Query fields by name. The last one counts when a name is there twice."},
+		{Name: "body", Type: typeString, MaxLen: lenBody, Doc: "The first 64 KB of a text body, for an AccessProvider. Always empty in an AccessRule."},
+		{Name: "ip", Type: typeString, MaxLen: lenEnum, Doc: "The caller's address, or empty when unknown."},
+		{Name: "country", Type: typeString, MaxLen: lenEnum, Doc: "ISO 3166-1 code of the caller's country, or empty when unknown, as it always is on a self-hosted broker."},
+		{Name: "asn", Type: typeInt, Doc: "Number of the caller's network (AS number), or 0 when unknown."},
+		{Name: "identity", Type: typeString, MaxLen: lenID, Doc: "Id of the member or service account, or empty when the caller did not sign in."},
+		{Name: "email", Type: typeString, MaxLen: lenID, Doc: "The caller's verified email address, or empty."},
+		{Name: "groups", Type: typeStringList, MaxLen: lenID, MaxItems: 1000, Doc: "The caller's groups, from the sign-in and the AccessIdentity."},
+		{Name: "role", Type: typeString, MaxLen: lenEnum, Doc: "The caller's role in the organisation: `owner`, `developer`, `member`, or empty."},
+		{Name: "signedInWith", Type: typeString, MaxLen: lenEnum, Doc: "The `metadata.name` of the AccessAuthMethod that proved the caller, or empty."},
+		{Name: "claims", Type: typeStringMap, MaxLen: lenHeader, MaxItems: 128, MaxValueItems: 1000, Doc: "What the sign-in says about the caller, by claim. Every claim is a list of texts, a single value being a list of one: `'admins' in claims['roles']`. A claim that is an object is left out; an AccessRule's `claims` can look into one."},
 		nowVar,
 	},
 }

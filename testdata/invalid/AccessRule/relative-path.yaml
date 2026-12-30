@@ -1,0 +1,8 @@
+# a path starts with a slash
+apiVersion: vulnetix.com/v1
+kind: AccessRule
+metadata:
+  name: r
+spec:
+  effect: allow
+  request: {paths: [pages/*]}

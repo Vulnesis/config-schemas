@@ -1,0 +1,8 @@
+# a claim entry must say what to test
+apiVersion: vulnetix.com/v1
+kind: AccessRule
+metadata:
+  name: r
+spec:
+  effect: allow
+  claims: [{claim: tid}]

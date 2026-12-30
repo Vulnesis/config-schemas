@@ -1,0 +1,243 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Vulnetix/config-schemas/releases/download/v0.0.0-dev/AccessIdentity.schema.json",
+  "title": "AccessIdentity",
+  "x-vulnetix": {
+    "validateOnly": true,
+    "singleton": false,
+    "dependsOn": [
+      "Member",
+      "ServiceAccount"
+    ],
+    "secrets": [],
+    "celFields": []
+  },
+  "description": "Ties a member or service account to the accounts and keys it signs in with, so the Access Broker knows a tunnel key or an account at your own provider as that person. It makes no new person: Member and ServiceAccount do that, and the role comes from them. Deleting the document removes the links; the member stays.",
+  "type": "object",
+  "required": [
+    "apiVersion",
+    "kind",
+    "metadata",
+    "spec"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "$schema": {
+      "type": "string"
+    },
+    "apiVersion": {
+      "$ref": "common.schema.json#/$defs/apiVersion"
+    },
+    "kind": {
+      "const": "AccessIdentity"
+    },
+    "metadata": {
+      "$ref": "common.schema.json#/$defs/metadata"
+    },
+    "spec": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [],
+      "properties": {
+        "member": {
+          "description": "The member's email address, in lower case. The links of somebody who is only invited work once they accept.",
+          "type": "string",
+          "format": "email",
+          "maxLength": 254,
+          "pattern": "^[^A-Z\\s]+@[^A-Z\\s]+$"
+        },
+        "serviceAccount": {
+          "description": "The metadata.name of a ServiceAccount, for a machine.",
+          "$ref": "common.schema.json#/$defs/name"
+        },
+        "groups": {
+          "description": "Groups for AccessRules to name, beside those the sign-in itself tells.",
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 100,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256
+          }
+        },
+        "links": {
+          "description": "What the identity signs in with. A key or account belongs to one identity only.",
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 50,
+          "uniqueItems": true,
+          "items": {
+            "type": "object",
+            "required": [
+              "type"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "type": {
+                "description": "wireguard: a tunnel key. oidc: an account at an OpenID Connect provider, tsidp included. custom: the subject of a header or hmac method.",
+                "type": "string",
+                "enum": [
+                  "wireguard",
+                  "oidc",
+                  "custom"
+                ]
+              },
+              "publicKey": {
+                "description": "The peer's WireGuard public key, in base64.",
+                "type": "string",
+                "pattern": "^[A-Za-z0-9+/]{43}=$"
+              },
+              "issuer": {
+                "description": "The provider's issuer address, exactly as its tokens write it.",
+                "type": "string",
+                "pattern": "^https://[^?#\\s]+$",
+                "maxLength": 512
+              },
+              "subject": {
+                "description": "For oidc, the account's sub claim, which never changes. For custom, the subject the method names.",
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 512
+              },
+              "email": {
+                "description": "For oidc, instead of subject: the account's email address. It counts only when the token says the provider has verified it. Prefer subject where you know it, because an address can be given to somebody else.",
+                "type": "string",
+                "format": "email",
+                "maxLength": 254,
+                "pattern": "^[^A-Z\\s]+@[^A-Z\\s]+$"
+              }
+            },
+            "oneOf": [
+              {
+                "required": [
+                  "type",
+                  "publicKey"
+                ],
+                "properties": {
+                  "type": {
+                    "const": "wireguard"
+                  }
+                },
+                "not": {
+                  "anyOf": [
+                    {
+                      "required": [
+                        "issuer"
+                      ]
+                    },
+                    {
+                      "required": [
+                        "subject"
+                      ]
+                    },
+                    {
+                      "required": [
+                        "email"
+                      ]
+                    }
+                  ]
+                }
+              },
+              {
+                "required": [
+                  "type",
+                  "issuer",
+                  "subject"
+                ],
+                "properties": {
+                  "type": {
+                    "const": "oidc"
+                  }
+                },
+                "not": {
+                  "anyOf": [
+                    {
+                      "required": [
+                        "publicKey"
+                      ]
+                    },
+                    {
+                      "required": [
+                        "email"
+                      ]
+                    }
+                  ]
+                }
+              },
+              {
+                "required": [
+                  "type",
+                  "issuer",
+                  "email"
+                ],
+                "properties": {
+                  "type": {
+                    "const": "oidc"
+                  }
+                },
+                "not": {
+                  "anyOf": [
+                    {
+                      "required": [
+                        "publicKey"
+                      ]
+                    },
+                    {
+                      "required": [
+                        "subject"
+                      ]
+                    }
+                  ]
+                }
+              },
+              {
+                "required": [
+                  "type",
+                  "subject"
+                ],
+                "properties": {
+                  "type": {
+                    "const": "custom"
+                  }
+                },
+                "not": {
+                  "anyOf": [
+                    {
+                      "required": [
+                        "publicKey"
+                      ]
+                    },
+                    {
+                      "required": [
+                        "issuer"
+                      ]
+                    },
+                    {
+                      "required": [
+                        "email"
+                      ]
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        }
+      },
+      "oneOf": [
+        {
+          "required": [
+            "member"
+          ]
+        },
+        {
+          "required": [
+            "serviceAccount"
+          ]
+        }
+      ]
+    }
+  }
+}

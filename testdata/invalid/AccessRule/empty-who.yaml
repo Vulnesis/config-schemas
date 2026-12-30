@@ -1,0 +1,8 @@
+# an empty who would quietly mean everybody
+apiVersion: vulnetix.com/v1
+kind: AccessRule
+metadata:
+  name: r
+spec:
+  effect: allow
+  who: {}

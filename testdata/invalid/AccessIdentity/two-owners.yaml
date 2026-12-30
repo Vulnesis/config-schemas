@@ -1,0 +1,8 @@
+# a member or a service account, not both
+apiVersion: vulnetix.com/v1
+kind: AccessIdentity
+metadata:
+  name: sam
+spec:
+  member: sam@acme.example
+  serviceAccount: build

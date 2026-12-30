@@ -1,0 +1,16 @@
+apiVersion: vulnetix.com/v1
+kind: AccessList
+metadata:
+  name: offices
+spec:
+  use: rules
+  displayName: Our offices
+  entries: [203.0.113.0/24, "2001:db8:12::/48", partner.example]
+---
+apiVersion: vulnetix.com/v1
+kind: AccessList
+metadata:
+  name: attackers
+spec:
+  use: deny
+  feed: blocklistde

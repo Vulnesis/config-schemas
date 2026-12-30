@@ -1,0 +1,8 @@
+# without the tailnet a token of any tailnet would do
+apiVersion: vulnetix.com/v1
+kind: AccessAuthMethod
+metadata:
+  name: tailnet
+spec:
+  type: tailscale
+  tailscale: {issuer: https://idp.example.ts.net, clientId: broker}

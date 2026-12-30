@@ -1,0 +1,6 @@
+apiVersion: vulnetix.com/v1
+kind: AccessAuthMethod
+metadata:
+  name: vulnesis
+spec:
+  type: vulnesis

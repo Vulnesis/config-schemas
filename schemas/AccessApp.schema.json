@@ -1,0 +1,130 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Vulnetix/config-schemas/releases/download/v0.0.0-dev/AccessApp.schema.json",
+  "title": "AccessApp",
+  "x-vulnetix": {
+    "validateOnly": true,
+    "singleton": false,
+    "dependsOn": [
+      "AccessProvider",
+      "AccessAuthMethod"
+    ],
+    "secrets": [],
+    "celFields": []
+  },
+  "description": "An app or API that the Access Broker stands in front of. Clients change only the name they connect to; the broker finds out who is calling, checks every request against the AccessRules, attaches the secret of the provider that the request is for, and sends it on. An app without a rule that allows somebody refuses everybody.",
+  "type": "object",
+  "required": [
+    "apiVersion",
+    "kind",
+    "metadata",
+    "spec"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "$schema": {
+      "type": "string"
+    },
+    "apiVersion": {
+      "$ref": "common.schema.json#/$defs/apiVersion"
+    },
+    "kind": {
+      "const": "AccessApp"
+    },
+    "metadata": {
+      "$ref": "common.schema.json#/$defs/metadata"
+    },
+    "spec": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "upstream",
+        "methods"
+      ],
+      "properties": {
+        "displayName": {
+          "description": "The name people see on the app's tile and on sign-in pages. Left out, metadata.name is shown.",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "description": {
+          "description": "One line about the app, for its tile.",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 512
+        },
+        "enabled": {
+          "description": "false takes the app out of service: the broker answers as if it had no such app, and the configuration stays.",
+          "type": "boolean",
+          "default": true
+        },
+        "hosts": {
+          "description": "The names clients use, in lower case and without a scheme. The broker answers to no other. A name belongs to one app only. The hosted broker always gives the app a name of its own, and names here are added to it: each needs a CNAME record to the broker, and works once that is seen. A self-hosted broker needs at least one name.",
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 20,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "pattern": "^[a-z0-9]([a-z0-9-]*[a-z0-9])?(\\.[a-z0-9]([a-z0-9-]*[a-z0-9])?)*(:[0-9]{1,5})?$",
+            "maxLength": 253
+          }
+        },
+        "upstream": {
+          "description": "Where accepted requests go.",
+          "type": "object",
+          "required": [
+            "url"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "url": {
+              "description": "The app's scheme, host and port, with nothing after them: https://wiki.internal.example. Paths are passed on as the client wrote them. The hosted broker refuses http and private addresses.",
+              "type": "string",
+              "pattern": "^https?://[^/?#@\\s]+$",
+              "maxLength": 512
+            },
+            "slashInNames": {
+              "description": "true for an app that uses %2F as part of a name, as GitLab and container registries do. Rules then see %2F as a character of the name and not as the start of a new folder.",
+              "type": "boolean",
+              "default": false
+            },
+            "waitSeconds": {
+              "description": "How long to hold a request while the app does not answer, such as during a restart. Only requests that are safe to send again are held.",
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 60,
+              "default": 0
+            }
+          }
+        },
+        "providers": {
+          "description": "The services this app's requests can be for, each the metadata.name of an AccessProvider. The broker picks one for each request by the provider's signs. When none fits, or two fit equally well, the request is refused, because a secret is never sent on a guess. Left out, every request goes on without a secret.",
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 50,
+          "uniqueItems": true,
+          "items": {
+            "$ref": "common.schema.json#/$defs/name"
+          }
+        },
+        "methods": {
+          "description": "How callers may prove who they are, each the metadata.name of an AccessAuthMethod, in the order they are tried.",
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 20,
+          "uniqueItems": true,
+          "items": {
+            "$ref": "common.schema.json#/$defs/name"
+          }
+        },
+        "requireFirstVisit": {
+          "description": "true refuses a browser's request until the person has opened the app at its own address first. Use it for an app whose callers are known by address alone (cidr, wireguard), where another website could otherwise make the browser send requests.",
+          "type": "boolean",
+          "default": false
+        }
+      }
+    }
+  }
+}

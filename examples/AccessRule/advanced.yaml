@@ -1,0 +1,36 @@
+apiVersion: vulnetix.com/v1
+kind: AccessRule
+metadata:
+  name: wiki-editors
+spec:
+  effect: allow
+  reason: The platform team edits the wiki, from the office or the VPN
+  apps: [wiki]
+  who:
+    anonymous: false
+    identities: [sam]
+    emails: ["*@acme.example"]
+    groups: [operators]
+    roles: [owner, developer]
+    methods: [entra]
+  claims:
+    - claim: tid
+      anyOf: [11111111-2222-3333-4444-555555555555]
+    - claim: /department
+      like: ["Platform*"]
+    - claim: scp
+      words: [wiki.write]
+    - claim: act
+      present: false
+  request:
+    hosts: [wiki.acme.example]
+    paths: [/pages/**, /api/pages/*]
+    methods: [GET, POST, PUT]
+  source:
+    cidrs: [203.0.113.0/24]
+    countries: [AU, NZ]
+    asns: [64500]
+    userAgents: ["Mozilla/*"]
+    lists: [offices]
+  when: now.getHours('Australia/Sydney') >= 7 && !path.glob('/pages/legal/**')
+  expiresAt: 2027-06-30T00:00:00Z
