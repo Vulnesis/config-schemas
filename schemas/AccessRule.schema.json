@@ -218,19 +218,19 @@
           "additionalProperties": false,
           "properties": {
             "hosts": {
-              "description": "Names the client used. * is any run of characters.",
+              "description": "Names the client used, without a port. *.acme.example is every name below acme.example.",
               "type": "array",
               "minItems": 1,
               "maxItems": 100,
               "uniqueItems": true,
               "items": {
                 "type": "string",
-                "minLength": 1,
-                "maxLength": 512
+                "pattern": "^(\\*\\.)?[a-z0-9]([a-z0-9-]*[a-z0-9])?(\\.[a-z0-9]([a-z0-9-]*[a-z0-9])?)*$",
+                "maxLength": 253
               }
             },
             "paths": {
-              "description": "Paths. In a path * is anything up to the next slash and ** is anything at all.",
+              "description": "Paths. In a path * is anything up to the next slash and ** in the place of a folder is any number of folders.",
               "type": "array",
               "minItems": 1,
               "maxItems": 200,

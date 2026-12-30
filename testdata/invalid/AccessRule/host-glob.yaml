@@ -1,0 +1,8 @@
+# a star stands only for the names below a domain
+apiVersion: vulnetix.com/v1
+kind: AccessRule
+metadata:
+  name: r
+spec:
+  effect: allow
+  request: {hosts: ["wiki.*"]}

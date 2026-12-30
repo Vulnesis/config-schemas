@@ -6,7 +6,7 @@ spec:
   displayName: Wiki API
   priority: 10
   match:
-    - host: wiki.*
+    - host: "*.acme.example"
       path: /api/**
       methods: [GET, POST]
       headers:

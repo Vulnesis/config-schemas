@@ -69,13 +69,13 @@
             "additionalProperties": false,
             "properties": {
               "host": {
-                "description": "The name the client used. * is any run of characters.",
+                "description": "The name the client used, without a port. *.acme.example is every name below acme.example.",
                 "type": "string",
-                "minLength": 1,
-                "maxLength": 1024
+                "pattern": "^(\\*\\.)?[a-z0-9]([a-z0-9-]*[a-z0-9])?(\\.[a-z0-9]([a-z0-9-]*[a-z0-9])?)*$",
+                "maxLength": 253
               },
               "path": {
-                "description": "The path. In a path * is anything up to the next slash and ** is anything at all.",
+                "description": "The path. In a path * is anything up to the next slash and ** in the place of a folder is any number of folders.",
                 "type": "string",
                 "minLength": 1,
                 "maxLength": 1024,
