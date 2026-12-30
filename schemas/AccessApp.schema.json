@@ -123,6 +123,20 @@
           "description": "true refuses a browser's request until the person has opened the app at its own address first. Use it for an app whose callers are known by address alone (cidr, wireguard), where another website could otherwise make the browser send requests.",
           "type": "boolean",
           "default": false
+        },
+        "firstVisitStorage": {
+          "description": "What the first visit puts in the browser's localStorage, for an app whose own page asks for a login although the broker attaches the secret. The names and values are the app's; a value is often JSON. Never write a secret here: the person can read it. Setting this turns requireFirstVisit on.",
+          "type": "object",
+          "minProperties": 1,
+          "maxProperties": 20,
+          "propertyNames": {
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "additionalProperties": {
+            "type": "string",
+            "maxLength": 4096
+          }
         }
       }
     }
