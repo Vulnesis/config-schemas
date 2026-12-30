@@ -1,0 +1,8 @@
+# without a certificate anybody could sign
+apiVersion: vulnetix.com/v1
+kind: AccessAuthMethod
+metadata:
+  name: x
+spec:
+  type: saml
+  saml: {issuer: urn:idp, signInUrl: https://idp.example/sso}

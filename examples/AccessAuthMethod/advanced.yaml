@@ -57,3 +57,54 @@ spec:
   hmac:
     key: partner-key
     subject: partner
+---
+apiVersion: vulnetix.com/v1
+kind: AccessAuthMethod
+metadata:
+  name: okta
+spec:
+  displayName: Acme Okta
+  type: saml
+  saml:
+    issuer: http://www.okta.com/exk1example
+    signInUrl: https://acme.okta.example/app/access/exk1example/sso/saml
+    certificates: [MIICAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA]
+    subjectAttribute: employeeId
+    groupsAttribute: groups
+---
+apiVersion: vulnetix.com/v1
+kind: AccessAuthMethod
+metadata:
+  name: ssh
+spec:
+  type: ssh
+---
+apiVersion: vulnetix.com/v1
+kind: AccessAuthMethod
+metadata:
+  name: nostr
+spec:
+  type: nostr
+---
+apiVersion: vulnetix.com/v1
+kind: AccessAuthMethod
+metadata:
+  name: did
+spec:
+  type: did
+---
+apiVersion: vulnetix.com/v1
+kind: AccessAuthMethod
+metadata:
+  name: sqrl
+spec:
+  type: sqrl
+---
+apiVersion: vulnetix.com/v1
+kind: AccessAuthMethod
+metadata:
+  name: bluesky
+spec:
+  type: bluesky
+  bluesky:
+    server: https://pds.acme.example

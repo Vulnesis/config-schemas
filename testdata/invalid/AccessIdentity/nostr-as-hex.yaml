@@ -1,0 +1,8 @@
+# a Nostr key is written one way only, so it cannot be linked twice
+apiVersion: vulnetix.com/v1
+kind: AccessIdentity
+metadata:
+  name: x
+spec:
+  member: sam@acme.example
+  links: [{type: nostr, publicKey: "3333333333333333333333333333333333333333333333333333333333333333"}]

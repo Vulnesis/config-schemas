@@ -24,3 +24,24 @@ spec:
   links:
     - type: custom
       subject: build
+---
+apiVersion: vulnetix.com/v1
+kind: AccessIdentity
+metadata:
+  name: kim
+spec:
+  member: kim@acme.example
+  links:
+    - type: saml
+      issuer: http://www.okta.com/exk1example
+      subject: kim@acme.example
+    - type: ssh
+      publicKey: ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA kim@laptop
+    - type: nostr
+      publicKey: npub180cvv07tjdrrgpa0j7j7tmnyl2yr6yr7l8j4s3evf6u64th6gkwsyjh6w6
+    - type: sqrl
+      publicKey: AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+    - type: bluesky
+      subject: did:plc:abcdefghijklmnopqrstuvwx
+    - type: did
+      subject: did:web:kim.example

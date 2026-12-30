@@ -1,0 +1,8 @@
+# ssh has no settings
+apiVersion: vulnetix.com/v1
+kind: AccessAuthMethod
+metadata:
+  name: x
+spec:
+  type: ssh
+  bluesky: {server: https://pds.example}

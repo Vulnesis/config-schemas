@@ -76,27 +76,33 @@
             "additionalProperties": false,
             "properties": {
               "type": {
-                "description": "wireguard: a tunnel key. oidc: an account at an OpenID Connect provider, tsidp included. custom: the subject of a header or hmac method.",
+                "description": "wireguard: a tunnel key. oidc: an account at an OpenID Connect provider, tsidp included. saml: an account at a SAML provider. ssh, nostr, sqrl: a public key. bluesky, did: a DID. custom: the subject of a header or hmac method.",
                 "type": "string",
                 "enum": [
                   "wireguard",
                   "oidc",
+                  "saml",
+                  "ssh",
+                  "nostr",
+                  "sqrl",
+                  "bluesky",
+                  "did",
                   "custom"
                 ]
               },
               "publicKey": {
-                "description": "The peer's WireGuard public key, in base64.",
+                "description": "For wireguard, the peer's public key in base64. For ssh, the line of the .pub file. For nostr, the npub. For sqrl, the identity key that the broker shows after a first sign-in.",
                 "type": "string",
-                "pattern": "^[A-Za-z0-9+/]{43}=$"
+                "maxLength": 2048
               },
               "issuer": {
-                "description": "The provider's issuer address, exactly as its tokens write it.",
+                "description": "The provider's issuer address or entity id, exactly as its tokens or answers write it.",
                 "type": "string",
-                "pattern": "^https://[^?#\\s]+$",
-                "maxLength": 512
+                "maxLength": 512,
+                "pattern": "^\\S+$"
               },
               "subject": {
-                "description": "For oidc, the account's sub claim, which never changes. For custom, the subject the method names.",
+                "description": "For oidc, the account's sub claim, which never changes. For saml, the NameID or the attribute the method names. For bluesky and did, the DID. For custom, the subject the method names.",
                 "type": "string",
                 "minLength": 1,
                 "maxLength": 512
@@ -118,6 +124,9 @@
                 "properties": {
                   "type": {
                     "const": "wireguard"
+                  },
+                  "publicKey": {
+                    "pattern": "^[A-Za-z0-9+/]{43}=$"
                   }
                 },
                 "not": {
@@ -149,6 +158,9 @@
                 "properties": {
                   "type": {
                     "const": "oidc"
+                  },
+                  "issuer": {
+                    "pattern": "^https://[^?#\\s]+$"
                   }
                 },
                 "not": {
@@ -175,6 +187,9 @@
                 "properties": {
                   "type": {
                     "const": "oidc"
+                  },
+                  "issuer": {
+                    "pattern": "^https://[^?#\\s]+$"
                   }
                 },
                 "not": {
@@ -200,6 +215,197 @@
                 "properties": {
                   "type": {
                     "const": "custom"
+                  }
+                },
+                "not": {
+                  "anyOf": [
+                    {
+                      "required": [
+                        "publicKey"
+                      ]
+                    },
+                    {
+                      "required": [
+                        "issuer"
+                      ]
+                    },
+                    {
+                      "required": [
+                        "email"
+                      ]
+                    }
+                  ]
+                }
+              },
+              {
+                "required": [
+                  "type",
+                  "issuer",
+                  "subject"
+                ],
+                "properties": {
+                  "type": {
+                    "const": "saml"
+                  }
+                },
+                "not": {
+                  "anyOf": [
+                    {
+                      "required": [
+                        "publicKey"
+                      ]
+                    },
+                    {
+                      "required": [
+                        "email"
+                      ]
+                    }
+                  ]
+                }
+              },
+              {
+                "required": [
+                  "type",
+                  "publicKey"
+                ],
+                "properties": {
+                  "type": {
+                    "const": "ssh"
+                  },
+                  "publicKey": {
+                    "pattern": "^(ssh-ed25519|ssh-rsa|ecdsa-sha2-nistp(256|384)|sk-ssh-ed25519@openssh\\.com|sk-ecdsa-sha2-nistp256@openssh\\.com) [A-Za-z0-9+/]{60,}={0,2}( [^\\r\\n]*)?$"
+                  }
+                },
+                "not": {
+                  "anyOf": [
+                    {
+                      "required": [
+                        "issuer"
+                      ]
+                    },
+                    {
+                      "required": [
+                        "subject"
+                      ]
+                    },
+                    {
+                      "required": [
+                        "email"
+                      ]
+                    }
+                  ]
+                }
+              },
+              {
+                "required": [
+                  "type",
+                  "publicKey"
+                ],
+                "properties": {
+                  "type": {
+                    "const": "nostr"
+                  },
+                  "publicKey": {
+                    "pattern": "^npub1[02-9ac-hj-np-z]{58}$"
+                  }
+                },
+                "not": {
+                  "anyOf": [
+                    {
+                      "required": [
+                        "issuer"
+                      ]
+                    },
+                    {
+                      "required": [
+                        "subject"
+                      ]
+                    },
+                    {
+                      "required": [
+                        "email"
+                      ]
+                    }
+                  ]
+                }
+              },
+              {
+                "required": [
+                  "type",
+                  "publicKey"
+                ],
+                "properties": {
+                  "type": {
+                    "const": "sqrl"
+                  },
+                  "publicKey": {
+                    "pattern": "^[A-Za-z0-9_-]{43}$"
+                  }
+                },
+                "not": {
+                  "anyOf": [
+                    {
+                      "required": [
+                        "issuer"
+                      ]
+                    },
+                    {
+                      "required": [
+                        "subject"
+                      ]
+                    },
+                    {
+                      "required": [
+                        "email"
+                      ]
+                    }
+                  ]
+                }
+              },
+              {
+                "required": [
+                  "type",
+                  "subject"
+                ],
+                "properties": {
+                  "type": {
+                    "const": "bluesky"
+                  },
+                  "subject": {
+                    "pattern": "^did:(plc:[a-z2-7]{24}|web:[a-zA-Z0-9.-]+)$"
+                  }
+                },
+                "not": {
+                  "anyOf": [
+                    {
+                      "required": [
+                        "publicKey"
+                      ]
+                    },
+                    {
+                      "required": [
+                        "issuer"
+                      ]
+                    },
+                    {
+                      "required": [
+                        "email"
+                      ]
+                    }
+                  ]
+                }
+              },
+              {
+                "required": [
+                  "type",
+                  "subject"
+                ],
+                "properties": {
+                  "type": {
+                    "const": "did"
+                  },
+                  "subject": {
+                    "pattern": "^did:(key:z[1-9A-HJ-NP-Za-km-z]{20,180}|web:[a-zA-Z0-9.-]+(%3A[0-9]{1,5})?(:[a-zA-Z0-9._~-]+)*|plc:[a-z2-7]{24})$"
                   }
                 },
                 "not": {
