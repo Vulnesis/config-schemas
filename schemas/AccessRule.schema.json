@@ -3,7 +3,7 @@
   "$id": "https://github.com/Vulnetix/config-schemas/releases/download/v0.0.0-dev/AccessRule.schema.json",
   "title": "AccessRule",
   "x-vulnetix": {
-    "validateOnly": true,
+    "validateOnly": false,
     "singleton": false,
     "dependsOn": [
       "AccessApp",

@@ -3,7 +3,7 @@
   "$id": "https://github.com/Vulnetix/config-schemas/releases/download/v0.0.0-dev/AccessProvider.schema.json",
   "title": "AccessProvider",
   "x-vulnetix": {
-    "validateOnly": true,
+    "validateOnly": false,
     "singleton": false,
     "dependsOn": [
       "VaultEntry"

@@ -3,7 +3,7 @@
   "$id": "https://github.com/Vulnetix/config-schemas/releases/download/v0.0.0-dev/AccessIdentity.schema.json",
   "title": "AccessIdentity",
   "x-vulnetix": {
-    "validateOnly": true,
+    "validateOnly": false,
     "singleton": false,
     "dependsOn": [
       "Member",

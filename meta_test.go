@@ -200,3 +200,21 @@ func TestMetaCELEnvsAreKnown(t *testing.T) {
 		t.Fatalf("only %d CEL fields annotated; expected at least the jail, risk, suppression, feed, package list and AI guardrail fields", seen)
 	}
 }
+
+// The CLI and the Terraform provider leave a validate-only kind out, so a kind
+// that the server stores must not carry the flag.
+func TestOnlyTheLicenseKindsAreValidateOnly(t *testing.T) {
+	var got []string
+	for _, k := range Kinds() {
+		m, err := KindMeta(k)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if m.ValidateOnly {
+			got = append(got, k)
+		}
+	}
+	if want := []string{"LicenseExceptions", "LicensePolicy"}; !slices.Equal(got, want) {
+		t.Errorf("validate-only kinds are %v, want %v", got, want)
+	}
+}

@@ -77,7 +77,7 @@ Reference documentation for every kind is at https://docs.vulnes.is (the Platfor
 | `AccessRule` | v1.23.0 | Who may do what through the Access Broker, by identity, claims, path, method, source and a CEL condition. |
 | `AccessList` | v1.23.0 | Addresses or domain names for the Access Broker to refuse, require or test in rules, written here or read from a feed. |
 
-A field or kind whose description says "Not stored yet" (`CloudSensors` for one account), and the whole of `VexSource` and the six `Access` kinds, is ahead of the server: it validates today, and applying it needs the backend change the description names.
+A field or kind whose description says "Not stored yet" (`CloudSensors` for one account), and the whole of `VexSource`, is ahead of the server: it validates today, and applying it needs the backend change the description names.
 
 ## Schema URLs
 
