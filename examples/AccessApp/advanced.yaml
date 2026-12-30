@@ -16,4 +16,8 @@ spec:
   # Tried in this order: a browser signs in with Vulnesis, a build job sends its own token.
   methods: [vulnesis, build-jobs]
   providers: [wiki-api, wiki-pages]
-  requireFirstVisit: false
+  requireFirstVisit: true
+  # The wiki has a login page of its own. The broker attaches the real token to every request, so the
+  # page only has to believe that somebody is signed in. The value is no secret.
+  firstVisitStorage:
+    signedIn: '{"token":"set by the broker"}'
