@@ -1,0 +1,9 @@
+# a host is a name, not an address with a scheme
+apiVersion: vulnetix.com/v1
+kind: AccessApp
+metadata:
+  name: wiki
+spec:
+  hosts: [https://wiki.acme.example]
+  upstream: {url: https://wiki.internal.example}
+  methods: [vulnesis]

@@ -1,0 +1,7 @@
+# bearer always goes in Authorization
+apiVersion: vulnetix.com/v1
+kind: AccessProvider
+metadata:
+  name: api
+spec:
+  credential: {vaultEntry: key, as: bearer, name: X-Key}

@@ -1,0 +1,19 @@
+apiVersion: vulnetix.com/v1
+kind: AccessApp
+metadata:
+  name: wiki
+  labels:
+    team: platform
+spec:
+  displayName: Wiki
+  description: How we do things
+  enabled: true
+  hosts: [wiki.acme.example]
+  upstream:
+    url: https://wiki.internal.example
+    slashInNames: true
+    waitSeconds: 10
+  # Tried in this order: a browser signs in with Vulnesis, a build job sends its own token.
+  methods: [vulnesis, build-jobs]
+  providers: [wiki-api, wiki-pages]
+  requireFirstVisit: false

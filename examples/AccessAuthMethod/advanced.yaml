@@ -1,0 +1,59 @@
+apiVersion: vulnetix.com/v1
+kind: AccessAuthMethod
+metadata:
+  name: entra
+spec:
+  displayName: Acme account
+  type: oidc
+  oidc:
+    issuer: https://login.microsoftonline.com/11111111-2222-3333-4444-555555555555/v2.0
+    clientId: 99999999-8888-7777-6666-555555555555
+    clientSecret: entra-broker
+    scopes: [email, profile]
+    audiences: [api://access-broker]
+    groupsClaim: groups
+    requireClaims:
+      tid: 11111111-2222-3333-4444-555555555555
+---
+apiVersion: vulnetix.com/v1
+kind: AccessAuthMethod
+metadata:
+  name: tailnet
+spec:
+  type: tailscale
+  tailscale:
+    issuer: https://idp.example-tailnet.ts.net
+    clientId: access-broker
+    clientSecret: tsidp-broker
+    tailnet: acme.example
+---
+apiVersion: vulnetix.com/v1
+kind: AccessAuthMethod
+metadata:
+  name: office
+spec:
+  type: cidr
+  cidr:
+    ranges: [203.0.113.0/24, "2001:db8:12::/48"]
+    name: office
+---
+apiVersion: vulnetix.com/v1
+kind: AccessAuthMethod
+metadata:
+  name: build-jobs
+spec:
+  type: header
+  header:
+    header: X-Build-Key
+    key: build-key
+    subject: build
+---
+apiVersion: vulnetix.com/v1
+kind: AccessAuthMethod
+metadata:
+  name: partner
+spec:
+  type: hmac
+  hmac:
+    key: partner-key
+    subject: partner

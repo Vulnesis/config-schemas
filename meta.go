@@ -35,7 +35,7 @@ type Meta struct {
 // CELField is one field that takes a CEL expression.
 type CELField struct {
 	Path string `json:"path"`
-	// Env is the cel.Context name: finding, package, request, event or cve.
+	// Env is the cel.Context name: finding, package, request, event, cve, cbom or access.
 	Env string `json:"env"`
 }
 

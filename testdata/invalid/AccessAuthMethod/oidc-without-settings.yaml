@@ -1,0 +1,7 @@
+# type oidc needs its settings
+apiVersion: vulnetix.com/v1
+kind: AccessAuthMethod
+metadata:
+  name: sso
+spec:
+  type: oidc

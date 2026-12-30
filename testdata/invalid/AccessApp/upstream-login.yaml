@@ -1,0 +1,8 @@
+# a login in the address would end up in logs
+apiVersion: vulnetix.com/v1
+kind: AccessApp
+metadata:
+  name: wiki
+spec:
+  upstream: {url: "https://sam:secret@wiki.internal.example"}
+  methods: [vulnesis]

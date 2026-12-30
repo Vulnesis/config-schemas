@@ -208,6 +208,9 @@ func compile(ctx Context, expr string, runtimeLimit uint64) (*Program, error) {
 	if iss.Err() != nil {
 		return nil, issuesError(CodeType, iss)
 	}
+	if name := leftOut(ctx, checked); name != "" {
+		return nil, newError(CodeType, "%s is not available in %s expressions", name, ctx)
+	}
 	if out := checked.OutputType(); !out.IsExactType(celgo.BoolType) {
 		return nil, newError(CodeResultType, "expression returns %s, not bool", out)
 	}
@@ -227,6 +230,32 @@ func compile(ctx Context, expr string, runtimeLimit uint64) (*Program, error) {
 		return nil, newError(CodeType, "%v", err)
 	}
 	return &Program{ctx: ctx, expr: expr, cost: Cost{Min: est.Min, Max: est.Max}, prg: prg, limit: runtimeLimit}, nil
+}
+
+// notInAccess are the functions the Access Broker leaves out. It evaluates in
+// JavaScript, whose regular expressions differ from RE2 and have no time bound,
+// and the package functions have no use there.
+var notInAccess = map[string]string{
+	"matches":             "matches",
+	"matches_string":      "matches",
+	overloadMatchesPurl:   "matchesPurl",
+	overloadSemverCompare: "semverCompare",
+	overloadIsSemver:      "isSemver",
+}
+
+// leftOut names a function that expr calls and ctx does not have, or "".
+func leftOut(ctx Context, checked *celgo.Ast) string {
+	if ctx != ContextAccess {
+		return ""
+	}
+	for _, r := range checked.NativeRep().ReferenceMap() {
+		for _, id := range r.OverloadIDs {
+			if name, ok := notInAccess[id]; ok {
+				return name
+			}
+		}
+	}
+	return ""
 }
 
 // Check compiles expr and returns only the error, for plan and validate.

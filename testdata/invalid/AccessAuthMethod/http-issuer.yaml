@@ -1,0 +1,8 @@
+# an issuer must be on https
+apiVersion: vulnetix.com/v1
+kind: AccessAuthMethod
+metadata:
+  name: sso
+spec:
+  type: oidc
+  oidc: {issuer: "http://idp.example", clientId: broker}

@@ -1,0 +1,26 @@
+apiVersion: vulnetix.com/v1
+kind: AccessIdentity
+metadata:
+  name: sam
+spec:
+  member: sam@acme.example
+  groups: [operators]
+  links:
+    - type: wireguard
+      publicKey: AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=
+    - type: oidc
+      issuer: https://login.microsoftonline.com/11111111-2222-3333-4444-555555555555/v2.0
+      subject: q1w2e3r4t5
+    - type: oidc
+      issuer: https://idp.example-tailnet.ts.net
+      email: sam@acme.example
+---
+apiVersion: vulnetix.com/v1
+kind: AccessIdentity
+metadata:
+  name: build
+spec:
+  serviceAccount: build
+  links:
+    - type: custom
+      subject: build

@@ -70,8 +70,14 @@ Reference documentation for every kind is at https://docs.vulnes.is (the Platfor
 | `SsvcPolicy` | v1.8.0 | How the tenant makes its CISA SSVC decision (Track, Track*, Attend, Act): how signals become the decision points, table cells read differently, rules that decide by finding or repository, and what each outcome asks. One per tenant. |
 | `RegistryConnection` | v1.10.0 | A private npm, PyPI, Maven or OCI registry that scans may read, with its scope. The credential is kept in the secrets vault. |
 | `ComplianceTarget` | v1.11.0 | A compliance obligation and how often it is measured: a report framework run on a cadence, or a SLSA level, NIST SSDF or cryptography (CEL over the CBOM) target that is evaluated. |
+| `AccessApp` | v1.23.0 | An app or API behind the Access Broker: the names clients use, where it runs, the providers its requests can be for and the ways to sign in. |
+| `AccessProvider` | v1.23.0 | How the Access Broker recognises which service a request is for, and the vault secret it attaches. |
+| `AccessAuthMethod` | v1.23.0 | A way for callers of the Access Broker to prove who they are: Vulnesis, OpenID Connect, Tailscale, WireGuard, a network, a key in a header, a signature, or none. |
+| `AccessIdentity` | v1.23.0 | Ties a member or service account to the keys and accounts they sign in to the Access Broker with. |
+| `AccessRule` | v1.23.0 | Who may do what through the Access Broker, by identity, claims, path, method, source and a CEL condition. |
+| `AccessList` | v1.23.0 | Addresses or domain names for the Access Broker to refuse, require or test in rules, written here or read from a feed. |
 
-A field or kind whose description says "Not stored yet" (`CloudSensors` for one account), and the whole of `VexSource`, is ahead of the server: it validates today, and applying it needs the backend change the description names.
+A field or kind whose description says "Not stored yet" (`CloudSensors` for one account), and the whole of `VexSource` and the six `Access` kinds, is ahead of the server: it validates today, and applying it needs the backend change the description names.
 
 ## Schema URLs
 

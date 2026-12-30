@@ -1,0 +1,7 @@
+# Every signed-in caller may use every app.
+apiVersion: vulnetix.com/v1
+kind: AccessRule
+metadata:
+  name: everybody
+spec:
+  effect: allow

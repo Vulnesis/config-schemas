@@ -1,0 +1,11 @@
+# The secret is user:password.
+apiVersion: vulnetix.com/v1
+kind: AccessProvider
+metadata:
+  name: registry
+spec:
+  match:
+    - path: /v2/**
+  credential:
+    vaultEntry: registry-login
+    as: basic

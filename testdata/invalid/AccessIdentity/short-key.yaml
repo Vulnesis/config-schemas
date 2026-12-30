@@ -1,0 +1,8 @@
+# a WireGuard key is 32 bytes
+apiVersion: vulnetix.com/v1
+kind: AccessIdentity
+metadata:
+  name: sam
+spec:
+  member: sam@acme.example
+  links: [{type: wireguard, publicKey: c2hvcnQ=}]

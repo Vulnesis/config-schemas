@@ -1,0 +1,7 @@
+apiVersion: vulnetix.com/v1
+kind: AccessList
+metadata:
+  name: known-bad
+spec:
+  use: deny
+  entries: [192.0.2.66]

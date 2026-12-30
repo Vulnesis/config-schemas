@@ -1,0 +1,7 @@
+# a list must say what it is for
+apiVersion: vulnetix.com/v1
+kind: AccessList
+metadata:
+  name: l
+spec:
+  entries: [192.0.2.66]

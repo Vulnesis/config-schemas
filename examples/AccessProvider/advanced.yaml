@@ -1,0 +1,22 @@
+apiVersion: vulnetix.com/v1
+kind: AccessProvider
+metadata:
+  name: wiki-api
+spec:
+  displayName: Wiki API
+  priority: 10
+  match:
+    - host: wiki.*
+      path: /api/**
+      methods: [GET, POST]
+      headers:
+        accept: application/json*
+      query:
+        version: "2"
+      bodyContains: '"query"'
+    - when: headers['content-type'].startsWith('application/graphql')
+  credential:
+    vaultEntry: wiki-token
+    as: header
+    name: X-Wiki-Token
+    prefix: "token "

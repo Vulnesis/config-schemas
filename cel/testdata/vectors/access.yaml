@@ -1,0 +1,149 @@
+# Golden vectors for the access context. See finding.yaml for the format. The
+# Access Broker evaluates in TypeScript and runs this same file.
+context: access
+vectors:
+  - name: read one folder
+    expr: method == 'GET' && path.glob('/pages/**')
+    input: {method: GET, path: /pages/a/b}
+    want: true
+
+  - name: a star stops at a slash
+    expr: path.glob('/pages/*')
+    input: {path: /pages/a/b}
+    want: false
+
+  - name: two stars and a slash are zero or more folders
+    expr: path.glob('/**/edit')
+    input: {path: /edit}
+    want: true
+
+  - name: a question mark is one character and no slash
+    expr: path.glob('/v?/x') && !path.glob('/v1?x')
+    input: {path: /v1/x}
+    want: true
+
+  - name: a dot in a pattern is a dot
+    expr: host.glob('wiki.acme.*')
+    input: {host: wikixacme.example}
+    want: false
+
+  - name: a header has a value
+    expr: "'x-team' in headers && headers['x-team'] == 'red'"
+    input: {headers: {x-team: red}}
+    want: true
+
+  - name: a missing header behind a test is no error
+    expr: "'x-team' in headers && headers['x-team'] == 'red'"
+    input: {headers: {accept: text/html}}
+    want: false
+
+  - name: a missing header is an error
+    expr: headers['x-team'] == 'red'
+    input: {headers: {accept: text/html}}
+    error: eval
+
+  - name: an error beside a true is no error
+    expr: headers['x-team'] == 'red' || method == 'GET'
+    input: {method: GET}
+    want: true
+
+  - name: a query field
+    expr: query['version'] == '2'
+    input: {query: {version: "2"}}
+    want: true
+
+  - name: the body says what it is
+    expr: body.contains('"jsonrpc"')
+    input: {body: '{"jsonrpc":"2.0"}'}
+    want: true
+
+  - name: networks by number
+    expr: asn in [64500, 64501] && country != 'NZ'
+    input: {asn: 64500, country: AU}
+    want: true
+
+  - name: an unknown network is 0
+    expr: asn == 0 && ip == ''
+    want: true
+
+  - name: a group by pattern
+    expr: groups.exists(g, g.startsWith('team-'))
+    input: {groups: [everybody, team-red]}
+    want: true
+
+  - name: nobody signed in
+    expr: identity == '' && size(groups) == 0 && size(claims) == 0
+    want: true
+
+  - name: an owner by a method
+    expr: role == 'owner' && signedInWith == 'entra' && email.endsWith('@acme.example')
+    input: {role: owner, signedInWith: entra, email: sam@acme.example}
+    want: true
+
+  - name: a claim is a list
+    expr: "'admins' in claims['roles']"
+    input: {claims: {roles: [admins, staff]}}
+    want: true
+
+  - name: a single claim is a list of one
+    expr: claims['tid'][0] == 'acme'
+    input: {claims: {tid: [acme]}}
+    want: true
+
+  - name: an item past the end is an error
+    expr: claims['tid'][1] == 'acme'
+    input: {claims: {tid: [acme]}}
+    error: eval
+
+  - name: office hours where the office is
+    expr: now.getHours('Australia/Sydney') >= 7 && now.getHours('Australia/Sydney') < 19
+    input: {now: "2026-12-29T22:30:00Z"}
+    want: true
+
+  - name: Monday is 1
+    expr: now.getDayOfWeek('Australia/Sydney') == 1
+    input: {now: "2026-12-27T14:00:00Z"}
+    want: true
+
+  - name: until a date
+    expr: now < timestamp('2027-01-01T00:00:00Z')
+    input: {now: "2026-12-30T00:00:00Z"}
+    want: true
+
+  - name: size counts characters
+    expr: size(path) == 3
+    input: {path: /é😀}
+    want: true
+
+  - name: regular expressions are left out
+    expr: path.matches('^/a+$')
+    error: type
+
+  - name: so are the package functions
+    expr: isSemver(query['version'])
+    error: type
+
+  - name: a finding variable is not in this context
+    expr: cvss > 7
+    error: type
+
+  - name: a claim is not a text
+    expr: claims['tid'] == 'acme'
+    error: type
+
+  - name: an input past a bound is refused
+    expr: email != ''
+    input: {email: aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa}
+    error: input
+
+  - name: a text is no answer
+    expr: path
+    error: result_type
+
+  - name: unterminated string is a syntax error
+    expr: "method == 'GET"
+    error: syntax
+
+  - name: nested comprehensions over groups exceed the estimated cost
+    expr: groups.exists(a, groups.exists(b, a + b == 'x'))
+    error: cost

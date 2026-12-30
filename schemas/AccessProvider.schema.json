@@ -1,0 +1,208 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Vulnetix/config-schemas/releases/download/v0.0.0-dev/AccessProvider.schema.json",
+  "title": "AccessProvider",
+  "x-vulnetix": {
+    "validateOnly": true,
+    "singleton": false,
+    "dependsOn": [
+      "VaultEntry"
+    ],
+    "secrets": [],
+    "celFields": [
+      {
+        "path": "spec.match[].when",
+        "env": "access"
+      }
+    ]
+  },
+  "description": "A service whose requests the Access Broker recognises, with the secret it attaches to them. The client is not ours to change, so the request itself has to say what it is for: by its host, path, method, headers, query, body, or a condition of your own. The most exact match wins.",
+  "type": "object",
+  "required": [
+    "apiVersion",
+    "kind",
+    "metadata",
+    "spec"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "$schema": {
+      "type": "string"
+    },
+    "apiVersion": {
+      "$ref": "common.schema.json#/$defs/apiVersion"
+    },
+    "kind": {
+      "const": "AccessProvider"
+    },
+    "metadata": {
+      "$ref": "common.schema.json#/$defs/metadata"
+    },
+    "spec": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [],
+      "properties": {
+        "displayName": {
+          "description": "The name shown in logs and in the console. Left out, metadata.name is shown.",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "priority": {
+          "description": "Decides ahead of how exact a match is: a provider with a higher priority wins whenever it fits.",
+          "type": "integer",
+          "minimum": -1000,
+          "maximum": 1000,
+          "default": 0
+        },
+        "match": {
+          "description": "The signs of a request for this service. One entry is enough, and everything set in an entry must be there. Left out, the provider fits every request, but any provider with a matching sign wins over it.",
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 50,
+          "uniqueItems": true,
+          "items": {
+            "description": "Signs that must all be there.",
+            "type": "object",
+            "required": [],
+            "additionalProperties": false,
+            "properties": {
+              "host": {
+                "description": "The name the client used. * is any run of characters.",
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 1024
+              },
+              "path": {
+                "description": "The path. In a path * is anything up to the next slash and ** is anything at all.",
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 1024,
+                "pattern": "^/"
+              },
+              "methods": {
+                "description": "HTTP methods, in upper case.",
+                "type": "array",
+                "minItems": 1,
+                "maxItems": 20,
+                "uniqueItems": true,
+                "items": {
+                  "type": "string",
+                  "pattern": "^[A-Z]{1,32}$"
+                }
+              },
+              "headers": {
+                "description": "Header names with the value each must have; * is any run of characters, so a lone * means the header is there. For Authorization only the scheme is seen, such as Bearer.",
+                "type": "object",
+                "minProperties": 1,
+                "maxProperties": 20,
+                "propertyNames": {
+                  "pattern": "^[A-Za-z0-9!#$%&'*+.^_`|~-]{1,128}$"
+                },
+                "additionalProperties": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 1024
+                }
+              },
+              "query": {
+                "description": "Query fields with the value each must have. * is any run of characters.",
+                "type": "object",
+                "minProperties": 1,
+                "maxProperties": 20,
+                "additionalProperties": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 1024
+                }
+              },
+              "bodyContains": {
+                "description": "A text that must be in the first 64 KB of the body.",
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 1024
+              },
+              "when": {
+                "description": "A CEL condition over the access variables (host, method, path, headers, query, body, ip, country, asn, identity, email, groups, role, signedInWith, claims, now). If it cannot be evaluated the entry does not match.",
+                "$ref": "common.schema.json#/$defs/celExpression"
+              }
+            },
+            "minProperties": 1
+          }
+        },
+        "credential": {
+          "description": "The secret to attach. What the client sent in its place is removed. Left out, the request goes on without one.",
+          "type": "object",
+          "required": [
+            "vaultEntry",
+            "as"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "vaultEntry": {
+              "description": "The metadata.name of the VaultEntry that holds the secret. The entry must be granted to the Access Broker.",
+              "$ref": "common.schema.json#/$defs/vaultRef"
+            },
+            "as": {
+              "description": "basic: Authorization: Basic, from a secret of the form user:password. bearer: Authorization: Bearer. header, query and cookie: in the field that name says.",
+              "type": "string",
+              "enum": [
+                "basic",
+                "bearer",
+                "header",
+                "query",
+                "cookie"
+              ]
+            },
+            "name": {
+              "description": "The header, query field or cookie. Required for those three, and not allowed for the others.",
+              "type": "string",
+              "pattern": "^[A-Za-z0-9!#$%&'*+.^_`|~-]{1,128}$"
+            },
+            "prefix": {
+              "description": "Text to put before the secret, such as \"token \". Only for header, query and cookie.",
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            }
+          },
+          "if": {
+            "properties": {
+              "as": {
+                "enum": [
+                  "basic",
+                  "bearer"
+                ]
+              }
+            },
+            "required": [
+              "as"
+            ]
+          },
+          "then": {
+            "not": {
+              "anyOf": [
+                {
+                  "required": [
+                    "name"
+                  ]
+                },
+                {
+                  "required": [
+                    "prefix"
+                  ]
+                }
+              ]
+            }
+          },
+          "else": {
+            "required": [
+              "name"
+            ]
+          }
+        }
+      }
+    }
+  }
+}
