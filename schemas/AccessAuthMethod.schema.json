@@ -79,7 +79,7 @@
               "$ref": "#/$defs/issuer"
             },
             "clientId": {
-              "description": "The client id the provider gave the broker. Register https://access.vulnes.is/.access/callback as the redirect address, or the same path at a self-hosted broker's own address.",
+              "description": "The client id the provider gave the broker. Register https://access.vulnes.is/.access/callback/<organisation id>/<name of this method> as the redirect address. The console shows it. A self-hosted broker has the same path at its own address.",
               "type": "string",
               "minLength": 1,
               "maxLength": 512
