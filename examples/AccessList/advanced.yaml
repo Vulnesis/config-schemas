@@ -14,3 +14,12 @@ metadata:
 spec:
   use: deny
   feed: blocklistde
+---
+apiVersion: vulnetix.com/v1
+kind: AccessList
+metadata:
+  name: payroll-from-the-office
+spec:
+  use: allow
+  apps: [payroll]
+  entries: [203.0.113.0/24]

@@ -1,0 +1,9 @@
+# no app at all is a mistake; leave apps out for every app
+apiVersion: vulnetix.com/v1
+kind: AccessList
+metadata:
+  name: nobody
+spec:
+  use: deny
+  apps: []
+  entries: [192.0.2.66]
