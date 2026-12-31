@@ -5,11 +5,13 @@
   "x-vulnetix": {
     "validateOnly": false,
     "singleton": false,
-    "dependsOn": [],
+    "dependsOn": [
+      "AccessApp"
+    ],
     "secrets": [],
     "celFields": []
   },
-  "description": "A list of addresses or domain names for the Access Broker, written here or kept up to date from a threat intelligence feed. Addresses are compared with where the caller is, domain names with the app's own address and with the site the request says it comes from.",
+  "description": "A list of addresses or domain names for the Access Broker, written here or kept up to date from a threat intelligence feed. Addresses are compared with where the caller is, domain names with the app's own address and with the site the request says it comes from. Anybody can write that site, so an allow compares addresses only.",
   "type": "object",
   "required": [
     "apiVersion",
@@ -39,13 +41,23 @@
       ],
       "properties": {
         "use": {
-          "description": "deny: nobody on it may reach any app. allow: only those on it may. rules: it does nothing by itself, and AccessRules name it.",
+          "description": "deny: nobody on it may reach the apps. allow: only those on it, or on another allow list of the app, may. rules: it does nothing by itself, and AccessRules name it.",
           "type": "string",
           "enum": [
             "deny",
             "allow",
             "rules"
           ]
+        },
+        "apps": {
+          "description": "The apps it is for, each the metadata.name of an AccessApp. Left out: every app.",
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 200,
+          "uniqueItems": true,
+          "items": {
+            "$ref": "common.schema.json#/$defs/name"
+          }
         },
         "displayName": {
           "description": "The name shown in logs and in the console. Left out, metadata.name is shown.",
