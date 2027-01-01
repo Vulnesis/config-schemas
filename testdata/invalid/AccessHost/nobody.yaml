@@ -1,0 +1,7 @@
+# a host is known by its id or by a proof
+apiVersion: vulnetix.com/v1
+kind: AccessHost
+metadata:
+  name: x
+spec:
+  groups: [x]

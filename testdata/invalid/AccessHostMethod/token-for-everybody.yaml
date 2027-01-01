@@ -1,0 +1,7 @@
+# without a condition everybody at that issuer would be your host
+apiVersion: vulnetix.com/v1
+kind: AccessHostMethod
+metadata:
+  name: x
+spec:
+  token: {issuer: "https://accounts.google.com"}

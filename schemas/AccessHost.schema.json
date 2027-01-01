@@ -1,0 +1,113 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Vulnetix/config-schemas/releases/download/v0.0.0-dev/AccessHost.schema.json",
+  "title": "AccessHost",
+  "x-vulnetix": {
+    "validateOnly": false,
+    "singleton": false,
+    "dependsOn": [
+      "AccessHostMethod",
+      "AccessHostProfile",
+      "Member"
+    ],
+    "secrets": [],
+    "celFields": []
+  },
+  "description": "One enrolled host: the name and groups that AccessRules use, whose it is, and its settings. A host without a document runs with the settings of the profile it was enrolled with.",
+  "type": "object",
+  "required": [
+    "apiVersion",
+    "kind",
+    "metadata",
+    "spec"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "$schema": {
+      "type": "string"
+    },
+    "apiVersion": {
+      "$ref": "common.schema.json#/$defs/apiVersion"
+    },
+    "kind": {
+      "const": "AccessHost"
+    },
+    "metadata": {
+      "$ref": "common.schema.json#/$defs/metadata"
+    },
+    "spec": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [],
+      "properties": {
+        "displayName": {
+          "description": "The name in the console and in messages. Left out, the host's own name is shown.",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "id": {
+          "description": "The id that the host got when it was enrolled, as the console shows it.",
+          "type": "string",
+          "format": "uuid"
+        },
+        "proof": {
+          "description": "Instead of id: what the host proves to be. It can be written before the host is enrolled.",
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "method",
+            "subject"
+          ],
+          "properties": {
+            "method": {
+              "description": "The metadata.name of an AccessHostMethod.",
+              "$ref": "common.schema.json#/$defs/name"
+            },
+            "subject": {
+              "description": "What the method calls the host, such as the name in its certificate or the id of a cloud instance.",
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 512
+            }
+          }
+        },
+        "groups": {
+          "description": "Groups for who.hostGroups in AccessRules, beside those of the profile.",
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 100,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256
+          }
+        },
+        "owner": {
+          "description": "The member whose host it is, by email address. Left out: nobody's, such as a server.",
+          "type": "string",
+          "format": "email",
+          "maxLength": 254,
+          "pattern": "^[^A-Z\\s]+@[^A-Z\\s]+$"
+        },
+        "profile": {
+          "description": "The metadata.name of an AccessHostProfile. Left out: the one it was enrolled with.",
+          "$ref": "common.schema.json#/$defs/name"
+        }
+      },
+      "oneOf": [
+        {
+          "required": [
+            "id"
+          ]
+        },
+        {
+          "required": [
+            "proof"
+          ]
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,102 @@
+apiVersion: vulnetix.com/v1
+kind: AccessHostMethod
+metadata:
+  name: tpm
+spec:
+  displayName: The maker's TPM
+  tpm:
+    authorities: [MIICAAAA]
+    bootState:
+      - register: 7
+        sha256: [2c26b46b68ffc68ff99b453c1d30413413422d706483bfa0f98a5e886266e7ae]
+---
+apiVersion: vulnetix.com/v1
+kind: AccessHostMethod
+metadata:
+  name: corp-certificate
+spec:
+  certificate:
+    authorities: [MIICAAAA]
+    names: ['*.acme.example', 'spiffe://acme.example/host/*']
+---
+apiVersion: vulnetix.com/v1
+kind: AccessHostMethod
+metadata:
+  name: google-cloud
+spec:
+  displayName: Google Cloud
+  token:
+    issuer: https://accounts.google.com
+    audience: https://access.vulnes.is
+    requireClaims:
+      /google/compute_engine/project_id: acme-production
+    nameClaim: /google/compute_engine/instance_id
+---
+apiVersion: vulnetix.com/v1
+kind: AccessHostMethod
+metadata:
+  name: build-jobs
+spec:
+  token:
+    issuer: https://token.actions.githubusercontent.com
+    subjects: ['repo:acme/*:ref:refs/heads/main']
+---
+apiVersion: vulnetix.com/v1
+kind: AccessHostMethod
+metadata:
+  name: amazon
+spec:
+  aws:
+    accounts: ['111122223333']
+    roles: [web-*]
+---
+apiVersion: vulnetix.com/v1
+kind: AccessHostMethod
+metadata:
+  name: ssh-host
+spec:
+  ssh:
+    keys: [ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA build-server]
+---
+apiVersion: vulnetix.com/v1
+kind: AccessHostMethod
+metadata:
+  name: did
+spec:
+  did:
+    ids: [did:web:hosts.acme.example:*]
+---
+apiVersion: vulnetix.com/v1
+kind: AccessHostMethod
+metadata:
+  name: security-key
+spec:
+  securityKey:
+    models: [cb69481e-8ff7-4039-93ec-0a2729a154a8]
+---
+apiVersion: vulnetix.com/v1
+kind: AccessHostMethod
+metadata:
+  name: confidential
+spec:
+  confidentialVm:
+    kinds: [sev-snp, tdx]
+    measurements: [abababababababababababababababababababababababababababababababababababababababababababababababab]
+---
+apiVersion: vulnetix.com/v1
+kind: AccessHostMethod
+metadata:
+  name: active-directory
+spec:
+  kerberos:
+    realm: ACME.EXAMPLE
+    service: HTTP/access.acme.example
+    key: broker-keytab
+---
+apiVersion: vulnetix.com/v1
+kind: AccessHostMethod
+metadata:
+  name: intune
+spec:
+  mdm:
+    publicKey: AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=

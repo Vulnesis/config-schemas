@@ -1,0 +1,7 @@
+# nobody would have signed it
+apiVersion: vulnetix.com/v1
+kind: AccessHostMethod
+metadata:
+  name: x
+spec:
+  certificate: {names: [x]}

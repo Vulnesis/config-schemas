@@ -1,0 +1,263 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Vulnetix/config-schemas/releases/download/v0.0.0-dev/AccessHostProfile.schema.json",
+  "title": "AccessHostProfile",
+  "x-vulnetix": {
+    "validateOnly": false,
+    "singleton": false,
+    "dependsOn": [
+      "AccessHostMethod"
+    ],
+    "secrets": [],
+    "celFields": []
+  },
+  "description": "Settings that enrolled hosts share. The profile named default is for hosts that no other was chosen for.",
+  "type": "object",
+  "required": [
+    "apiVersion",
+    "kind",
+    "metadata",
+    "spec"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "$schema": {
+      "type": "string"
+    },
+    "apiVersion": {
+      "$ref": "common.schema.json#/$defs/apiVersion"
+    },
+    "kind": {
+      "const": "AccessHostProfile"
+    },
+    "metadata": {
+      "$ref": "common.schema.json#/$defs/metadata"
+    },
+    "spec": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [],
+      "properties": {
+        "displayName": {
+          "description": "The name in the console. Left out, metadata.name is shown.",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "mode": {
+          "description": "watch: everything runs, and what would be paused is written down. Deny lists count all the same. pause: a program without an authorisation waits for an answer.",
+          "type": "string",
+          "enum": [
+            "watch",
+            "pause"
+          ],
+          "default": "watch"
+        },
+        "watchDays": {
+          "description": "How long a new host watches before the console asks whether to switch it to pause. It never switches by itself.",
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 180,
+          "default": 14
+        },
+        "groups": {
+          "description": "Groups that each of these hosts has, for who.hostGroups in AccessRules.",
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 100,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256
+          }
+        },
+        "proofs": {
+          "description": "What a host must prove beside its own key.",
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "methods"
+          ],
+          "properties": {
+            "methods": {
+              "description": "How a host proves which one it is, each the metadata.name of an AccessHostMethod. Every host has a key of its own beside these.",
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 20,
+              "uniqueItems": true,
+              "items": {
+                "$ref": "common.schema.json#/$defs/name"
+              }
+            },
+            "need": {
+              "description": "all: every one of them. any: one is enough.",
+              "type": "string",
+              "enum": [
+                "all",
+                "any"
+              ],
+              "default": "any"
+            },
+            "everyHours": {
+              "description": "How often it proves it again.",
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 720,
+              "default": 24
+            }
+          }
+        },
+        "approval": {
+          "description": "manual: an owner or admin accepts each new host. automatic: a valid code, or a proof this profile asks for, is enough.",
+          "type": "string",
+          "enum": [
+            "manual",
+            "automatic"
+          ],
+          "default": "manual"
+        },
+        "unanswered": {
+          "description": "What happens to a paused program that nobody answers.",
+          "type": "object",
+          "additionalProperties": false,
+          "required": [],
+          "properties": {
+            "minutes": {
+              "description": "How long a paused program waits for an answer.",
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 1440,
+              "default": 60
+            },
+            "then": {
+              "description": "end: the program is ended. run: it goes on, and that is written down.",
+              "type": "string",
+              "enum": [
+                "end",
+                "run"
+              ],
+              "default": "end"
+            }
+          }
+        },
+        "offline": {
+          "description": "What a host does without a connection.",
+          "type": "object",
+          "additionalProperties": false,
+          "required": [],
+          "properties": {
+            "hours": {
+              "description": "How long the last policy counts without word from Vulnesis.",
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 8760,
+              "default": 720
+            },
+            "then": {
+              "description": "After that. keep: it goes on with the last policy. watch: everything runs and is written down. system: only the system's own programs run.",
+              "type": "string",
+              "enum": [
+                "keep",
+                "watch",
+                "system"
+              ],
+              "default": "keep"
+            }
+          }
+        },
+        "stopped": {
+          "description": "What happens when the host program itself has stopped and does not come back. run: programs start as if it were not there. block: only programs with a known authorisation start.",
+          "type": "string",
+          "enum": [
+            "run",
+            "block"
+          ],
+          "default": "run"
+        },
+        "updates": {
+          "description": "How the host program updates itself.",
+          "type": "object",
+          "additionalProperties": false,
+          "required": [],
+          "properties": {
+            "channel": {
+              "description": "early: as soon as there is a new version. stable: a week later. none: your own tools update it.",
+              "type": "string",
+              "enum": [
+                "early",
+                "stable",
+                "none"
+              ],
+              "default": "stable"
+            },
+            "hours": {
+              "description": "The hours of the day, in the host's own time, in which it may update. Left out: any.",
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 24,
+              "uniqueItems": true,
+              "items": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 23
+              }
+            }
+          }
+        },
+        "protection": {
+          "description": "Protection against being taken away.",
+          "type": "object",
+          "additionalProperties": false,
+          "required": [],
+          "properties": {
+            "uninstallCode": {
+              "description": "Whether taking it off a host needs a code from the console.",
+              "type": "boolean",
+              "default": true
+            },
+            "alertSilentHours": {
+              "description": "Tell the owners when a host was silent for this long. 0: never.",
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 720,
+              "default": 72
+            }
+          }
+        },
+        "detection": {
+          "description": "What is looked at, and how.",
+          "type": "object",
+          "additionalProperties": false,
+          "required": [],
+          "properties": {
+            "arguments": {
+              "description": "Whether the arguments of a command are written in the log. They often hold passwords.",
+              "type": "boolean",
+              "default": false
+            },
+            "memory": {
+              "description": "Programs that are in no file, which cannot be paused. refuse: they do not start without an authorisation. watch: they start and are written down.",
+              "type": "string",
+              "enum": [
+                "refuse",
+                "watch"
+              ],
+              "default": "refuse"
+            },
+            "containers": {
+              "description": "image: a container is authorised by its image, and what it starts belongs to it. programs: every program in it is authorised by itself. ignore: containers are not looked at.",
+              "type": "string",
+              "enum": [
+                "image",
+                "programs",
+                "ignore"
+              ],
+              "default": "image"
+            }
+          }
+        }
+      }
+    }
+  }
+}

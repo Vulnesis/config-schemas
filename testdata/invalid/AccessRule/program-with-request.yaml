@@ -1,0 +1,9 @@
+# a program has no web address
+apiVersion: vulnetix.com/v1
+kind: AccessRule
+metadata:
+  name: x
+spec:
+  effect: allow
+  programs: [b]
+  request: {paths: [/x]}

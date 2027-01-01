@@ -41,7 +41,7 @@
       ],
       "properties": {
         "use": {
-          "description": "deny: nobody on it may reach the apps. allow: only those on it, or on another allow list of the app, may. rules: it does nothing by itself, and AccessRules name it.",
+          "description": "deny: nobody on it may reach the apps, and no program on it may run. allow: for addresses, only those on it, or on another allow list of the app, may reach the app; for programs, those on it may run without an AccessRule. rules: it does nothing by itself, and AccessRules name it.",
           "type": "string",
           "enum": [
             "deny",
@@ -50,7 +50,7 @@
           ]
         },
         "apps": {
-          "description": "The apps it is for, each the metadata.name of an AccessApp. Left out: every app.",
+          "description": "The apps it is for, each the metadata.name of an AccessApp. Left out: every app, and programs on every enrolled host.",
           "type": "array",
           "minItems": 1,
           "maxItems": 200,
@@ -66,15 +66,15 @@
           "maxLength": 128
         },
         "entries": {
-          "description": "Addresses, networks in CIDR form, or domain names. A domain name covers everything under it.",
+          "description": "Addresses, networks in CIDR form, or domain names; a domain name covers everything under it. For programs on enrolled hosts: sha256: and a digest, package: such as package:deb/nmap, app: such as app:flatpak/org.gimp.GIMP, signer: and a name, or path: and a full path. In all of these but the digest * is any run of characters.",
           "type": "array",
           "minItems": 1,
           "maxItems": 10000,
           "uniqueItems": true,
           "items": {
             "type": "string",
-            "pattern": "^[A-Za-z0-9._:/-]+$",
-            "maxLength": 253
+            "maxLength": 1024,
+            "pattern": "^([A-Za-z0-9._:/-]{1,253}|sha256:[0-9a-f]{64}|(package|app):[^/\\s]+/\\S+|signer:\\S.*|path:/.*)$"
           }
         },
         "feed": {

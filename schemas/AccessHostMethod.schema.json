@@ -1,0 +1,426 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Vulnetix/config-schemas/releases/download/v0.0.0-dev/AccessHostMethod.schema.json",
+  "title": "AccessHostMethod",
+  "x-vulnetix": {
+    "validateOnly": false,
+    "singleton": false,
+    "dependsOn": [
+      "VaultEntry"
+    ],
+    "secrets": [],
+    "celFields": []
+  },
+  "description": "A way for enrolled hosts to prove which host they are, for AccessHostProfiles and AccessRules to name. Every host has a key of its own beside these, in its TPM when it has one.",
+  "type": "object",
+  "required": [
+    "apiVersion",
+    "kind",
+    "metadata",
+    "spec"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "$schema": {
+      "type": "string"
+    },
+    "apiVersion": {
+      "$ref": "common.schema.json#/$defs/apiVersion"
+    },
+    "kind": {
+      "const": "AccessHostMethod"
+    },
+    "metadata": {
+      "$ref": "common.schema.json#/$defs/metadata"
+    },
+    "spec": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [],
+      "properties": {
+        "displayName": {
+          "description": "The name in the console. Left out, metadata.name is shown.",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "tpm": {
+          "description": "The TPM itself, by its maker's certificate.",
+          "type": "object",
+          "additionalProperties": false,
+          "required": [],
+          "properties": {
+            "authorities": {
+              "description": "Certificates of TPM makers to accept, as base64 of the DER form. Left out: the makers that Vulnesis knows.",
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 50,
+              "uniqueItems": true,
+              "items": {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9+/]+={0,2}$",
+                "maxLength": 16384
+              }
+            },
+            "bootState": {
+              "description": "How the host must have been started.",
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 24,
+              "uniqueItems": true,
+              "items": {
+                "description": "The value that a PCR must have: one of these.",
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "register",
+                  "sha256"
+                ],
+                "properties": {
+                  "register": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 23
+                  },
+                  "sha256": {
+                    "type": "array",
+                    "minItems": 1,
+                    "maxItems": 50,
+                    "uniqueItems": true,
+                    "items": {
+                      "type": "string",
+                      "pattern": "^[0-9a-f]{64}$"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "certificate": {
+          "description": "A machine certificate of yours, such as one from Active Directory, Entra ID, an MDM, ACME or SPIFFE.",
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "authorities"
+          ],
+          "properties": {
+            "authorities": {
+              "description": "Your certificate authorities, as base64 of the DER form.",
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 50,
+              "uniqueItems": true,
+              "items": {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9+/]+={0,2}$",
+                "maxLength": 16384
+              }
+            },
+            "names": {
+              "description": "Names that the certificate may have, as its DNS name, URI or common name. * is any run of characters. Left out: any.",
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 200,
+              "uniqueItems": true,
+              "items": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 253
+              }
+            }
+          }
+        },
+        "token": {
+          "description": "A token that the place it runs in gives it, such as Google Cloud, Azure, Kubernetes, GitHub Actions, Tailscale, SPIFFE or WIMSE. Without subjects or requireClaims every host of that issuer would count, which for a public cloud is everybody.",
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "issuer"
+          ],
+          "properties": {
+            "issuer": {
+              "description": "The issuer's address, exactly as its tokens write it. Its keys are read from /.well-known/openid-configuration under it.",
+              "type": "string",
+              "pattern": "^https://[^?#\\s]+$",
+              "maxLength": 512
+            },
+            "audience": {
+              "description": "Left out: the address of the broker.",
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 512
+            },
+            "subjects": {
+              "description": "The sub claim. * is any run of characters.",
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 200,
+              "uniqueItems": true,
+              "items": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 512
+              }
+            },
+            "requireClaims": {
+              "description": "Claims that the token must have, each with a value or a pattern in which * is any run of characters.",
+              "type": "object",
+              "maxProperties": 50,
+              "additionalProperties": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 512
+              }
+            },
+            "nameClaim": {
+              "description": "The claim that says which host it is. Left out: sub.",
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 256
+            }
+          },
+          "anyOf": [
+            {
+              "required": [
+                "subjects"
+              ]
+            },
+            {
+              "required": [
+                "requireClaims"
+              ]
+            }
+          ]
+        },
+        "aws": {
+          "description": "An AWS instance, by its role.",
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "accounts"
+          ],
+          "properties": {
+            "accounts": {
+              "description": "AWS account numbers.",
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 200,
+              "uniqueItems": true,
+              "items": {
+                "type": "string",
+                "pattern": "^[0-9]{12}$"
+              }
+            },
+            "roles": {
+              "description": "Names of instance roles. * is any run of characters. Left out: any.",
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 200,
+              "uniqueItems": true,
+              "items": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              }
+            }
+          }
+        },
+        "securityKey": {
+          "description": "A FIDO2 security key that stays in the host.",
+          "type": "object",
+          "additionalProperties": false,
+          "required": [],
+          "properties": {
+            "models": {
+              "description": "AAGUIDs of models to accept. Left out: any.",
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 100,
+              "uniqueItems": true,
+              "items": {
+                "type": "string",
+                "format": "uuid"
+              }
+            }
+          }
+        },
+        "confidentialVm": {
+          "description": "Evidence of AMD SEV-SNP or Intel TDX.",
+          "type": "object",
+          "additionalProperties": false,
+          "required": [],
+          "properties": {
+            "kinds": {
+              "description": "Left out: both.",
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 2,
+              "uniqueItems": true,
+              "items": {
+                "type": "string",
+                "enum": [
+                  "sev-snp",
+                  "tdx"
+                ]
+              }
+            },
+            "measurements": {
+              "description": "What the machine must have been started with. Left out: anything, and only the processor is proven.",
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 200,
+              "uniqueItems": true,
+              "items": {
+                "type": "string",
+                "pattern": "^[0-9a-f]{96}$"
+              }
+            }
+          }
+        },
+        "kerberos": {
+          "description": "Its machine account in Active Directory.",
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "realm",
+            "service",
+            "key"
+          ],
+          "properties": {
+            "realm": {
+              "description": "The realm, in upper case.",
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 253,
+              "pattern": "^[A-Z0-9.-]+$"
+            },
+            "service": {
+              "description": "The service principal that the key is of, such as HTTP/access.acme.example.",
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 253
+            },
+            "key": {
+              "description": "The vault entry with the AES key of that service account, in base64.",
+              "$ref": "common.schema.json#/$defs/vaultRef"
+            }
+          }
+        },
+        "mdm": {
+          "description": "A signed note that your device management puts on the host.",
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "publicKey"
+          ],
+          "properties": {
+            "publicKey": {
+              "description": "The Ed25519 public key whose private half your device management holds, in base64.",
+              "type": "string",
+              "pattern": "^[A-Za-z0-9+/]{43}=$"
+            }
+          }
+        },
+        "ssh": {
+          "description": "Its SSH host key.",
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "keys"
+          ],
+          "properties": {
+            "keys": {
+              "description": "Public host keys to accept, each a line of a .pub file.",
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 1000,
+              "uniqueItems": true,
+              "items": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 2048,
+                "pattern": "^(ssh-ed25519|ssh-rsa|ecdsa-sha2-nistp(256|384)) [A-Za-z0-9+/]{60,}={0,2}( [^\\r\\n]*)?$"
+              }
+            }
+          }
+        },
+        "did": {
+          "description": "A did:key or did:web whose key the host has.",
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "ids"
+          ],
+          "properties": {
+            "ids": {
+              "description": "The DIDs to accept: did:key or did:web. * is any run of characters.",
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 1000,
+              "uniqueItems": true,
+              "items": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 512,
+                "pattern": "^did:(key|web):\\S+$"
+              }
+            }
+          }
+        }
+      },
+      "oneOf": [
+        {
+          "required": [
+            "tpm"
+          ]
+        },
+        {
+          "required": [
+            "certificate"
+          ]
+        },
+        {
+          "required": [
+            "token"
+          ]
+        },
+        {
+          "required": [
+            "aws"
+          ]
+        },
+        {
+          "required": [
+            "securityKey"
+          ]
+        },
+        {
+          "required": [
+            "confidentialVm"
+          ]
+        },
+        {
+          "required": [
+            "kerberos"
+          ]
+        },
+        {
+          "required": [
+            "mdm"
+          ]
+        },
+        {
+          "required": [
+            "ssh"
+          ]
+        },
+        {
+          "required": [
+            "did"
+          ]
+        }
+      ]
+    }
+  }
+}

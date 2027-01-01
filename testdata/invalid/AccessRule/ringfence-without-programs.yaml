@@ -1,0 +1,8 @@
+# a ringfence is for programs
+apiVersion: vulnetix.com/v1
+kind: AccessRule
+metadata:
+  name: x
+spec:
+  effect: allow
+  ringfence: {memory: {otherwise: deny}}

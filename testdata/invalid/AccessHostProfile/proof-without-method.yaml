@@ -1,0 +1,7 @@
+# a proof needs a method
+apiVersion: vulnetix.com/v1
+kind: AccessHostProfile
+metadata:
+  name: x
+spec:
+  proofs: {need: all}

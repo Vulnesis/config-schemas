@@ -76,6 +76,10 @@ Reference documentation for every kind is at https://docs.vulnes.is (the Platfor
 | `AccessIdentity` | v1.23.0 | Ties a member or service account to the keys and accounts they sign in to the Access Broker with. |
 | `AccessRule` | v1.23.0 | Who may do what through the Access Broker, by identity, claims, path, method, source and a CEL condition. |
 | `AccessList` | v1.23.0 | Addresses or domain names for the Access Broker to refuse, require or test in rules, written here or read from a feed. |
+| `AccessProgram` | v1.25.0 | A program on enrolled hosts: how a host recognises it, and what it may touch wherever it runs (its ringfence). |
+| `AccessHost` | v1.25.0 | One enrolled host: the name and groups that rules use, whose it is, and its settings. |
+| `AccessHostProfile` | v1.25.0 | Settings that enrolled hosts share: watch or pause, which proofs they need, and what happens offline or without an answer. |
+| `AccessHostMethod` | v1.25.0 | A way for an enrolled host to prove which one it is: a TPM, a certificate, a cloud or workload token, AWS, a security key, a confidential VM, Kerberos, device management, SSH or a DID. |
 
 A field or kind whose description says "Not stored yet" (`CloudSensors` for one account), and the whole of `VexSource`, is ahead of the server: it validates today, and applying it needs the backend change the description names.
 

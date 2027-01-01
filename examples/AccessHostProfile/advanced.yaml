@@ -1,0 +1,31 @@
+apiVersion: vulnetix.com/v1
+kind: AccessHostProfile
+metadata:
+  name: laptops
+spec:
+  displayName: Laptops
+  mode: pause
+  watchDays: 30
+  groups: [laptops]
+  proofs:
+    methods: [corp-certificate, tpm]
+    need: all
+    everyHours: 12
+  approval: automatic
+  unanswered:
+    minutes: 30
+    then: end
+  offline:
+    hours: 168
+    then: system
+  stopped: block
+  updates:
+    channel: stable
+    hours: [12, 13]
+  protection:
+    uninstallCode: true
+    alertSilentHours: 24
+  detection:
+    arguments: false
+    memory: refuse
+    containers: image

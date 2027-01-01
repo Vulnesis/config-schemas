@@ -8,8 +8,11 @@
     "dependsOn": [
       "AccessApp",
       "AccessAuthMethod",
+      "AccessHost",
+      "AccessHostMethod",
       "AccessIdentity",
-      "AccessList"
+      "AccessList",
+      "AccessProgram"
     ],
     "secrets": [],
     "celFields": [
@@ -19,7 +22,7 @@
       }
     ]
   },
-  "description": "Who may do what through the Access Broker. Every rule is tested on every request, and the order does not matter: one matching deny refuses, and without a matching allow the request is refused. Different fields must all hold; inside one field one value is enough. What could not be checked counts against the caller.",
+  "description": "Who may do what through the Access Broker: open apps, or run programs on enrolled hosts. Every rule is tested on every request and every start of a program, and the order does not matter: one matching deny refuses, and without a matching allow it is refused. Different fields must all hold; inside one field one value is enough. What could not be checked counts against the caller.",
   "type": "object",
   "required": [
     "apiVersion",
@@ -62,7 +65,7 @@
           "maxLength": 1024
         },
         "apps": {
-          "description": "The apps it is about, each the metadata.name of an AccessApp. Left out: every app.",
+          "description": "The apps it is about, each the metadata.name of an AccessApp. Left out: every app, unless programs is there.",
           "type": "array",
           "minItems": 1,
           "maxItems": 200,
@@ -70,6 +73,22 @@
           "items": {
             "$ref": "common.schema.json#/$defs/name"
           }
+        },
+        "programs": {
+          "description": "The programs it is about, each the metadata.name of an AccessProgram, or * for every program. A rule is about apps or about programs, never both, and one without this field never permits a program.",
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 500,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 63,
+            "pattern": "^(\\*|[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?)$"
+          }
+        },
+        "ringfence": {
+          "$ref": "common.schema.json#/$defs/ringfence"
         },
         "who": {
           "description": "Whom it is about. Left out, an allow is for every signed-in caller and a deny is for everybody.",
@@ -134,6 +153,38 @@
             },
             "methods": {
               "description": "How they signed in, each the metadata.name of an AccessAuthMethod.",
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 20,
+              "uniqueItems": true,
+              "items": {
+                "$ref": "common.schema.json#/$defs/name"
+              }
+            },
+            "hosts": {
+              "description": "Enrolled hosts, each the metadata.name of an AccessHost. An allow for programs that names hosts counts for everybody there and for services, unless it also names people.",
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 1000,
+              "uniqueItems": true,
+              "items": {
+                "$ref": "common.schema.json#/$defs/name"
+              }
+            },
+            "hostGroups": {
+              "description": "Groups of enrolled hosts, from the AccessHost or the AccessHostProfile.",
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 200,
+              "uniqueItems": true,
+              "items": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 256
+              }
+            },
+            "hostMethods": {
+              "description": "How the host proved which one it is, each the metadata.name of an AccessHostMethod.",
               "type": "array",
               "minItems": 1,
               "maxItems": 20,
@@ -328,7 +379,64 @@
           "description": "When the rule stops to count.",
           "$ref": "common.schema.json#/$defs/timestamp"
         }
-      }
+      },
+      "allOf": [
+        {
+          "if": {
+            "required": [
+              "programs"
+            ]
+          },
+          "then": {
+            "not": {
+              "anyOf": [
+                {
+                  "required": [
+                    "apps"
+                  ]
+                },
+                {
+                  "required": [
+                    "request"
+                  ]
+                },
+                {
+                  "required": [
+                    "source"
+                  ]
+                },
+                {
+                  "required": [
+                    "when"
+                  ]
+                },
+                {
+                  "required": [
+                    "claims"
+                  ]
+                }
+              ]
+            }
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "ringfence"
+            ]
+          },
+          "then": {
+            "required": [
+              "programs"
+            ],
+            "properties": {
+              "effect": {
+                "const": "allow"
+              }
+            }
+          }
+        }
+      ]
     }
   }
 }

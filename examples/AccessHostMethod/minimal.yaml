@@ -1,0 +1,6 @@
+apiVersion: vulnetix.com/v1
+kind: AccessHostMethod
+metadata:
+  name: tpm
+spec:
+  tpm: {}

@@ -1,0 +1,7 @@
+# a program that nothing recognises
+apiVersion: vulnetix.com/v1
+kind: AccessProgram
+metadata:
+  name: x
+spec:
+  displayName: X
