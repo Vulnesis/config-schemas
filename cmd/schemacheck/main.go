@@ -449,10 +449,11 @@ func num(v any) *float64 {
 }
 
 // onlyGatedAdditions reports whether na is oa plus conditions that cannot
-// refuse a document the old schema accepted. Every old item must still be
-// present, unchanged but for enum values its "if" gained that the old schema
-// refused. An added condition is one of:
+// refuse a document the old schema accepted. Each item is first reduced to what
+// it means for those documents (fold). Every old item must still be present. An
+// added condition is one of:
 //
+//   - one that then accepts every such document;
 //   - {"if": {"properties": {"p": {"const": v}}}, "then": ...} where v is a
 //     value the old schema's enum for p did not allow;
 //   - one that is about a property the old schema refused (newPropertyOnly).
@@ -462,24 +463,28 @@ func onlyGatedAdditions(old map[string]any, oa, na []any) bool {
 	pruned := make([]any, len(na))
 	have := map[string]int{}
 	for i, v := range na {
-		pruned[i] = pruneNewEnumValues(oldProps, v)
+		pruned[i] = fold(old, pruneNewEnumValues(oldProps, v))
 		have[key(pruned[i])]++
 	}
 	for _, v := range oa {
-		if have[key(v)] == 0 {
+		k := key(fold(old, v))
+		if have[k] == 0 {
 			return false
 		}
-		have[key(v)]--
+		have[k]--
 	}
 	for i, v := range na {
 		k := key(pruned[i])
-		if have[k] == 0 {
+		if pruned[i] == true || have[k] == 0 {
 			continue
 		}
 		have[k]--
 		m, _ := v.(map[string]any)
 		if newPropertyOnly(old, m) {
 			continue
+		}
+		if _, reaches := m["else"]; reaches {
+			return false // It is for every document without the new value.
 		}
 		cond, _ := m["if"].(map[string]any)
 		props, _ := cond["properties"].(map[string]any)
