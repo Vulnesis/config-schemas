@@ -74,7 +74,7 @@
           "items": {
             "type": "string",
             "maxLength": 1024,
-            "pattern": "^([A-Za-z0-9._:/-]{1,253}|sha256:[0-9a-f]{64}|(package|app):[^/\\s]+/\\S+|signer:\\S.*|path:/.*)$"
+            "pattern": "^([A-Za-z0-9._:/-]+|sha256:[0-9a-f]{64}|(package|app):[^/\\s]+/\\S+|signer:\\S.*|path:/.*)$"
           }
         },
         "feed": {

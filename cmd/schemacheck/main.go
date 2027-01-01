@@ -302,7 +302,7 @@ func Diff(at string, old, cur any) []string {
 			add("%s lowered", k)
 		}
 	}
-	if op, np := o["pattern"], n["pattern"]; np != nil && fmt.Sprint(op) != fmt.Sprint(np) {
+	if op, np := o["pattern"], n["pattern"]; np != nil && fmt.Sprint(op) != fmt.Sprint(np) && !(op != nil && patternWidens(fmt.Sprint(op), fmt.Sprint(np))) {
 		add("pattern changed")
 	}
 	if or, nr := o["$ref"], n["$ref"]; or != nil && fmt.Sprint(stripVersion(or)) != fmt.Sprint(stripVersion(nr)) {
