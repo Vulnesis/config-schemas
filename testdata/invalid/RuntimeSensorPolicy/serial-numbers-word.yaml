@@ -1,0 +1,5 @@
+# serialNumbers is true or false
+apiVersion: vulnetix.com/v1
+kind: RuntimeSensorPolicy
+metadata: {name: x}
+spec: {serialNumbers: "yes"}

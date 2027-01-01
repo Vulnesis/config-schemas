@@ -159,6 +159,26 @@
           "format": "uri",
           "pattern": "^https://[^/@\\s]+(/[^\\s]*)?$",
           "maxLength": 512
+        },
+        "sbom": {
+          "description": "Keep a list of all software on the host (SBOM), report software that was never there before, and send each changed list. It is stored as one version a day and checked for vulnerabilities. false sends only the package inventory.",
+          "type": "boolean",
+          "default": true
+        },
+        "hbom": {
+          "description": "Keep a list of the host's hardware and its firmware (HBOM), and report firmware that has a newer stable release. Functions and Fargate tasks have none whatever this says.",
+          "type": "boolean",
+          "default": true
+        },
+        "readHomes": {
+          "description": "Read the program folders and package caches in people's home folders, for the software that they installed themselves. Documents are never read. false hides home folders from the sensor's service completely.",
+          "type": "boolean",
+          "default": true
+        },
+        "serialNumbers": {
+          "description": "Put the serial numbers of the computer and its parts in the hardware list. Off by default: a serial number identifies a device, and so the person who uses it.",
+          "type": "boolean",
+          "default": false
         }
       }
     }
