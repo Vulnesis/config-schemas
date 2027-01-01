@@ -1,0 +1,11 @@
+# an authorisation stops those, and the option is about how much they inherit
+apiVersion: vulnetix.com/v1
+kind: AccessProvider
+metadata:
+  name: x
+spec:
+  displayName: x
+  match:
+    - host: a.example
+  nonHuman:
+    onBehalf: block

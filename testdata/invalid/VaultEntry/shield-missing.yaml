@@ -1,0 +1,12 @@
+# the surface needs to know where the key may go
+apiVersion: vulnetix.com/v1
+kind: VaultEntry
+metadata:
+  name: x
+spec:
+  type: env
+  name: KEY_A
+  value: { env: K }
+  grants:
+    - surface: secret_shield
+      all: true

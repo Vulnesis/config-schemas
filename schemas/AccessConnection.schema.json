@@ -1,0 +1,521 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Vulnetix/config-schemas/releases/download/v0.0.0-dev/AccessConnection.schema.json",
+  "title": "AccessConnection",
+  "x-vulnetix": {
+    "validateOnly": false,
+    "singleton": false,
+    "dependsOn": [
+      "VaultEntry"
+    ],
+    "secrets": [],
+    "celFields": []
+  },
+  "description": "A read of the service accounts, apps and tokens that exist at a SaaS provider, so that the ones that go around the Access Broker are seen. What is only found here costs nothing.",
+  "type": "object",
+  "required": [
+    "apiVersion",
+    "kind",
+    "metadata",
+    "spec"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "$schema": {
+      "type": "string"
+    },
+    "apiVersion": {
+      "$ref": "common.schema.json#/$defs/apiVersion"
+    },
+    "kind": {
+      "const": "AccessConnection"
+    },
+    "metadata": {
+      "$ref": "common.schema.json#/$defs/metadata"
+    },
+    "spec": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "type"
+      ],
+      "properties": {
+        "displayName": {
+          "description": "What the console shows. Left out, the metadata.name.",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "type": {
+          "description": "The provider. The settings are in the field of the same name.",
+          "type": "string",
+          "enum": [
+            "entra",
+            "google",
+            "okta",
+            "github",
+            "aws",
+            "slack"
+          ]
+        },
+        "vaultEntry": {
+          "description": "The metadata.name of the VaultEntry that holds the secret for reading. Not for github and aws.",
+          "$ref": "common.schema.json#/$defs/vaultRef"
+        },
+        "entra": {
+          "description": "Microsoft Entra ID. The secret is the client secret of an app registration of yours.",
+          "type": "object",
+          "required": [
+            "tenantId",
+            "clientId"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "tenantId": {
+              "description": "The directory (tenant) id.",
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 256,
+              "pattern": "^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$"
+            },
+            "clientId": {
+              "description": "The application (client) id.",
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 256,
+              "pattern": "^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$"
+            }
+          }
+        },
+        "google": {
+          "description": "Google Workspace. The secret is the key file of a service account with domain-wide delegation.",
+          "type": "object",
+          "required": [
+            "domain",
+            "admin"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "domain": {
+              "description": "The primary domain.",
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 256,
+              "pattern": "^[a-z0-9]([a-z0-9-]*[a-z0-9])?(\\.[a-z0-9]([a-z0-9-]*[a-z0-9])?)+$"
+            },
+            "admin": {
+              "description": "The email address of the administrator it reads as.",
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 254,
+              "pattern": "^[^A-Z\\s]+@[^A-Z\\s]+$"
+            }
+          }
+        },
+        "okta": {
+          "description": "Okta. The secret is the private key of a service app, as a JWK.",
+          "type": "object",
+          "required": [
+            "domain",
+            "clientId"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "domain": {
+              "description": "The Okta domain, such as acme.okta.com.",
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 256,
+              "pattern": "^[a-z0-9]([a-z0-9-]*[a-z0-9])?(\\.[a-z0-9]([a-z0-9-]*[a-z0-9])?)+$"
+            },
+            "clientId": {
+              "description": "The client id of the service app.",
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 256,
+              "pattern": "^[A-Za-z0-9_-]+$"
+            }
+          }
+        },
+        "github": {
+          "description": "GitHub, through the Vulnesis GitHub App that is already installed. It needs no secret. Classic personal access tokens cannot be listed by anybody.",
+          "type": "object",
+          "required": [
+            "organization"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "organization": {
+              "description": "The organisation at GitHub.",
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 39,
+              "pattern": "^[A-Za-z0-9]([A-Za-z0-9-]*[A-Za-z0-9])?$"
+            }
+          }
+        },
+        "aws": {
+          "description": "AWS IAM, through the role of the AWS integration. It needs no secret.",
+          "type": "object",
+          "required": [
+            "accountId"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "accountId": {
+              "description": "The account id.",
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 256,
+              "pattern": "^[0-9]{12}$"
+            }
+          }
+        },
+        "slack": {
+          "description": "Slack, on the Enterprise plan only. The secret is a token of an org admin with admin.apps:read.",
+          "type": "object",
+          "required": [
+            "enterpriseId"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "enterpriseId": {
+              "description": "The id of the Enterprise organisation.",
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 256,
+              "pattern": "^E[A-Z0-9]{2,20}$"
+            }
+          }
+        },
+        "everyHours": {
+          "description": "How often to read.",
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 168,
+          "default": 24
+        },
+        "distinct": {
+          "description": "What to do with one that works on its own at the provider. allow: it is only listed. block: it is marked as going around the broker, and direct says what happens then.",
+          "type": "string",
+          "enum": [
+            "block",
+            "allow"
+          ],
+          "default": "block"
+        },
+        "unidentified": {
+          "description": "What to do with a token without a known holder at the provider. allow: it is only listed. block: it is marked as going around the broker, and direct says what happens then.",
+          "type": "string",
+          "enum": [
+            "block",
+            "allow"
+          ],
+          "default": "block"
+        },
+        "direct": {
+          "description": "For what is blocked here. show: it is listed with the steps to end it. button: an owner can end it from the console, which needs write permission at the provider. automatic: each read ends it, exact matches only, and never more than 10 at once: then it stops and asks. An owner has to look at a trial run in the console before automatic starts.",
+          "type": "string",
+          "enum": [
+            "show",
+            "button",
+            "automatic"
+          ],
+          "default": "show"
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "entra"
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "required": [
+              "entra",
+              "vaultEntry"
+            ],
+            "not": {
+              "anyOf": [
+                {
+                  "required": [
+                    "google"
+                  ]
+                },
+                {
+                  "required": [
+                    "okta"
+                  ]
+                },
+                {
+                  "required": [
+                    "github"
+                  ]
+                },
+                {
+                  "required": [
+                    "aws"
+                  ]
+                },
+                {
+                  "required": [
+                    "slack"
+                  ]
+                }
+              ]
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "google"
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "required": [
+              "google",
+              "vaultEntry"
+            ],
+            "not": {
+              "anyOf": [
+                {
+                  "required": [
+                    "entra"
+                  ]
+                },
+                {
+                  "required": [
+                    "okta"
+                  ]
+                },
+                {
+                  "required": [
+                    "github"
+                  ]
+                },
+                {
+                  "required": [
+                    "aws"
+                  ]
+                },
+                {
+                  "required": [
+                    "slack"
+                  ]
+                }
+              ]
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "okta"
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "required": [
+              "okta",
+              "vaultEntry"
+            ],
+            "not": {
+              "anyOf": [
+                {
+                  "required": [
+                    "entra"
+                  ]
+                },
+                {
+                  "required": [
+                    "google"
+                  ]
+                },
+                {
+                  "required": [
+                    "github"
+                  ]
+                },
+                {
+                  "required": [
+                    "aws"
+                  ]
+                },
+                {
+                  "required": [
+                    "slack"
+                  ]
+                }
+              ]
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "github"
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "required": [
+              "github"
+            ],
+            "not": {
+              "anyOf": [
+                {
+                  "required": [
+                    "entra"
+                  ]
+                },
+                {
+                  "required": [
+                    "google"
+                  ]
+                },
+                {
+                  "required": [
+                    "okta"
+                  ]
+                },
+                {
+                  "required": [
+                    "aws"
+                  ]
+                },
+                {
+                  "required": [
+                    "slack"
+                  ]
+                },
+                {
+                  "required": [
+                    "vaultEntry"
+                  ]
+                }
+              ]
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "aws"
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "required": [
+              "aws"
+            ],
+            "not": {
+              "anyOf": [
+                {
+                  "required": [
+                    "entra"
+                  ]
+                },
+                {
+                  "required": [
+                    "google"
+                  ]
+                },
+                {
+                  "required": [
+                    "okta"
+                  ]
+                },
+                {
+                  "required": [
+                    "github"
+                  ]
+                },
+                {
+                  "required": [
+                    "slack"
+                  ]
+                },
+                {
+                  "required": [
+                    "vaultEntry"
+                  ]
+                }
+              ]
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "slack"
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "required": [
+              "slack",
+              "vaultEntry"
+            ],
+            "not": {
+              "anyOf": [
+                {
+                  "required": [
+                    "entra"
+                  ]
+                },
+                {
+                  "required": [
+                    "google"
+                  ]
+                },
+                {
+                  "required": [
+                    "okta"
+                  ]
+                },
+                {
+                  "required": [
+                    "github"
+                  ]
+                },
+                {
+                  "required": [
+                    "aws"
+                  ]
+                }
+              ]
+            }
+          }
+        }
+      ]
+    }
+  }
+}

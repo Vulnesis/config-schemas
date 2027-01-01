@@ -51,3 +51,85 @@ spec:
   provider: openai
   name: OpenAI admin
   value: { env: VULNESIS_OPENAI_ADMIN_KEY }
+---
+apiVersion: vulnetix.com/v1
+kind: VaultEntry
+metadata:
+  name: github-token
+spec:
+  type: env
+  name: GITHUB_TOKEN
+  value: { env: VULNESIS_GITHUB_TOKEN }
+  grants:
+    - surface: secret_shield
+      all: true
+  shield:
+    name: GITHUB_TOKEN
+    about: GitHub for the acme organisation. Issues, pull requests and code, by REST and GraphQL.
+    hosts: [api.github.com]
+    paths: [/repos/acme/**, /graphql, /mcp]
+    closed: [/applications/**, /app/installations/*/access_tokens]
+    methods: [GET, POST, PATCH]
+    ways:
+      - as: bearer
+      - as: header
+        name: Authorization
+        prefix: "token "
+    reads:
+      paths: [/markdown]
+      graphql: [/graphql]
+      mcp: [/mcp]
+      tools: [list_issues]
+    perMinute: 120
+    nonHuman:
+      onBehalf: inherit
+      distinct: readOnly
+---
+# Every way that a key can be added. A real key has one or two.
+apiVersion: vulnetix.com/v1
+kind: VaultEntry
+metadata:
+  name: every-way
+spec:
+  type: env
+  name: EVERY_WAY
+  value: { env: VULNESIS_EVERY_WAY }
+  grants:
+    - surface: secret_shield
+      all: true
+  shield:
+    name: EVERY_WAY
+    about: Shows each way that a key can be added.
+    hosts: [api.acme.example]
+    ways:
+      - as: basic
+        username: sam@acme.example
+      - as: query
+        name: key
+      - as: path
+      - as: cookie
+        name: session
+      - as: body
+        at: /auth/token
+      - as: hmac
+        name: X-Signature
+        hash: sha256
+        over: "{time}.{body}"
+        encoding: hex
+        prefix: "sha256="
+        timeName: X-Timestamp
+      - as: aws
+        accessKeyId: AKIAIOSFODNN7EXAMPLE
+        service: s3
+        region: ap-southeast-2
+      - as: jwt
+        alg: RS256
+        claims: { iss: "12345" }
+        keyId: main
+        minutes: 9
+      - as: oauth
+        tokenUrl: https://idp.acme.example/oauth2/token
+        grant: client_credentials
+        clientId: reports
+        scope: reports.read
+        audience: https://api.acme.example

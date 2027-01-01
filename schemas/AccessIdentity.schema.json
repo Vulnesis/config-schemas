@@ -76,7 +76,7 @@
             "additionalProperties": false,
             "properties": {
               "type": {
-                "description": "wireguard: a tunnel key. oidc: an account at an OpenID Connect provider, tsidp included. saml: an account at a SAML provider. ssh, nostr, sqrl: a public key. bluesky, did: a DID. custom: the subject of a header or hmac method.",
+                "description": "wireguard: a tunnel key. oidc: an account at an OpenID Connect provider, tsidp included. saml: an account at a SAML provider. ssh, nostr, sqrl: a public key. bluesky, did: a DID. custom: the subject of a header or hmac method. actor: an agent as tokens of people name it in their outermost act claim. client: an app as tokens name it in azp, appid or client_id; it is only ever shown, and proves nothing. webBotAuth: a key directory.",
                 "type": "string",
                 "enum": [
                   "wireguard",
@@ -87,7 +87,10 @@
                   "sqrl",
                   "bluesky",
                   "did",
-                  "custom"
+                  "custom",
+                  "actor",
+                  "client",
+                  "webBotAuth"
                 ]
               },
               "publicKey": {
@@ -96,13 +99,13 @@
                 "maxLength": 2048
               },
               "issuer": {
-                "description": "The provider's issuer address or entity id, exactly as its tokens or answers write it.",
+                "description": "The provider's issuer address or entity id, exactly as its tokens or answers write it. For actor and client, the issuer of the token, or of the act claim when that names one. For webBotAuth, the https address of the key directory.",
                 "type": "string",
                 "maxLength": 512,
                 "pattern": "^\\S+$"
               },
               "subject": {
-                "description": "For oidc, the account's sub claim, which never changes. For saml, the NameID or the attribute the method names. For bluesky and did, the DID. For custom, the subject the method names.",
+                "description": "For oidc, the account's sub claim, which never changes. For saml, the NameID or the attribute the method names. For bluesky and did, the DID. For custom, the subject the method names. For actor, the sub of the act claim, or for Entra the id of the app. For client, the id of the app.",
                 "type": "string",
                 "minLength": 1,
                 "maxLength": 512
@@ -427,8 +430,148 @@
                     }
                   ]
                 }
+              },
+              {
+                "required": [
+                  "type",
+                  "issuer",
+                  "subject"
+                ],
+                "properties": {
+                  "type": {
+                    "const": "actor"
+                  },
+                  "issuer": {
+                    "pattern": "^https://[^?#\\s]+$"
+                  }
+                },
+                "not": {
+                  "anyOf": [
+                    {
+                      "required": [
+                        "publicKey"
+                      ]
+                    },
+                    {
+                      "required": [
+                        "email"
+                      ]
+                    }
+                  ]
+                }
+              },
+              {
+                "required": [
+                  "type",
+                  "issuer",
+                  "subject"
+                ],
+                "properties": {
+                  "type": {
+                    "const": "client"
+                  },
+                  "issuer": {
+                    "pattern": "^https://[^?#\\s]+$"
+                  }
+                },
+                "not": {
+                  "anyOf": [
+                    {
+                      "required": [
+                        "publicKey"
+                      ]
+                    },
+                    {
+                      "required": [
+                        "email"
+                      ]
+                    }
+                  ]
+                }
+              },
+              {
+                "required": [
+                  "type",
+                  "issuer"
+                ],
+                "properties": {
+                  "type": {
+                    "const": "webBotAuth"
+                  },
+                  "issuer": {
+                    "pattern": "^https://[a-z0-9]([a-z0-9-]*[a-z0-9])?(\\.[a-z0-9]([a-z0-9-]*[a-z0-9])?)+(:[0-9]{1,5})?(/[^?#\\s]*)?$"
+                  }
+                },
+                "not": {
+                  "anyOf": [
+                    {
+                      "required": [
+                        "publicKey"
+                      ]
+                    },
+                    {
+                      "required": [
+                        "subject"
+                      ]
+                    },
+                    {
+                      "required": [
+                        "email"
+                      ]
+                    }
+                  ]
+                }
               }
             ]
+          }
+        },
+        "nonHuman": {
+          "description": "An agent or service that signs in with an account of its own elsewhere, such as an app registration at Entra. It has no role in the organisation and no Vulnesis API key. For one of your own that needs a key, use serviceAccount.",
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "kind",
+            "owners"
+          ],
+          "properties": {
+            "kind": {
+              "description": "agent: it decides by itself what to do, such as an AI agent. service: it does what it was programmed to do.",
+              "type": "string",
+              "enum": [
+                "agent",
+                "service"
+              ]
+            },
+            "owners": {
+              "description": "The members who answer for it, by email address. What a provider names as its sponsor or owner is shown, and is not this.",
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 10,
+              "uniqueItems": true,
+              "items": {
+                "type": "string",
+                "format": "email",
+                "maxLength": 254,
+                "pattern": "^[^A-Z\\s]+@[^A-Z\\s]+$"
+              }
+            },
+            "purpose": {
+              "description": "What it is for.",
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 1000
+            },
+            "reviewEvery": {
+              "description": "After how many days somebody has to look at it again. It goes on working, and is shown under Needs attention.",
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 1095,
+              "default": 180
+            },
+            "expiresAt": {
+              "description": "From then on it gets in nowhere.",
+              "$ref": "common.schema.json#/$defs/timestamp"
+            }
           }
         }
       },
@@ -442,6 +585,39 @@
           "required": [
             "serviceAccount"
           ]
+        },
+        {
+          "required": [
+            "nonHuman"
+          ]
+        }
+      ],
+      "allOf": [
+        {
+          "if": {
+            "required": [
+              "member"
+            ]
+          },
+          "then": {
+            "properties": {
+              "links": {
+                "items": {
+                  "properties": {
+                    "type": {
+                      "not": {
+                        "enum": [
+                          "actor",
+                          "client",
+                          "webBotAuth"
+                        ]
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
         }
       ]
     }

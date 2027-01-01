@@ -1,0 +1,11 @@
+# a domain is not an address
+apiVersion: vulnetix.com/v1
+kind: AccessConnection
+metadata:
+  name: x
+spec:
+  type: okta
+  vaultEntry: a
+  okta:
+    domain: acme.okta.com/evil
+    clientId: a

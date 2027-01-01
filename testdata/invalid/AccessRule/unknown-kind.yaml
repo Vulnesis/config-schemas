@@ -1,0 +1,9 @@
+# a caller is never called human, only not detected
+apiVersion: vulnetix.com/v1
+kind: AccessRule
+metadata:
+  name: x
+spec:
+  effect: allow
+  who:
+    kinds: [human]

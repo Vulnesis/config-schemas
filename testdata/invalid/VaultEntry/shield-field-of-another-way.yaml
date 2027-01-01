@@ -1,0 +1,17 @@
+# bearer has no field
+apiVersion: vulnetix.com/v1
+kind: VaultEntry
+metadata:
+  name: x
+spec:
+  type: env
+  name: KEY_A
+  value: { env: K }
+  grants:
+    - surface: secret_shield
+      all: true
+  shield:
+    name: KEY_A
+    about: A key.
+    hosts: [api.example.com]
+    ways: [{ as: bearer, name: X }]

@@ -1,0 +1,17 @@
+# who may use the key is decided by AccessRules
+apiVersion: vulnetix.com/v1
+kind: VaultEntry
+metadata:
+  name: x
+spec:
+  type: env
+  name: KEY_A
+  value: { env: K }
+  grants:
+    - surface: secret_shield
+      ids: [3f1c2a9e-8b4d-4c7a-9e21-5d6f7a8b9c01]
+  shield:
+    name: KEY_A
+    about: A key.
+    hosts: [api.example.com]
+    ways: [{ as: bearer }]

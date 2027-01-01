@@ -47,7 +47,7 @@
           "maxLength": 128
         },
         "type": {
-          "description": "vulnesis: the person's Vulnesis account; every member is linked already. oidc: your own OpenID Connect provider, in a browser or with a token a machine sends. tailscale: a tailnet's own provider, tsidp. wireguard: the key of the tunnel the request came through; self-hosted only, because the broker must be the end of the tunnel. cidr: a network, whose callers share one identity. header: a key in a header. hmac: a signature over the request. saml: your own SAML 2.0 provider, in a browser. ssh: an SSH key, by a signature that ssh-keygen makes, in a browser or for each request. nostr: a Nostr key, by a browser extension or a NIP-98 event for each request. bluesky: a Bluesky or other AT Protocol account. did: a did:key, did:web or did:plc, by a token its key signs. sqrl: a SQRL client. none: no proof; callers are logged by address and user agent, and only rules with who.anonymous let them in.",
+          "description": "vulnesis: the person's Vulnesis account; every member is linked already. oidc: your own OpenID Connect provider, in a browser or with a token a machine sends. tailscale: a tailnet's own provider, tsidp. wireguard: the key of the tunnel the request came through; self-hosted only, because the broker must be the end of the tunnel. cidr: a network, whose callers share one identity. header: a key in a header. hmac: a signature over the request. saml: your own SAML 2.0 provider, in a browser. ssh: an SSH key, by a signature that ssh-keygen makes, in a browser or for each request. nostr: a Nostr key, by a browser extension or a NIP-98 event for each request. bluesky: a Bluesky or other AT Protocol account. did: a did:key, did:web or did:plc, by a token its key signs. sqrl: a SQRL client. webBotAuth: a bot or agent that signs its requests with a key of its directory (Web Bot Auth). none: no proof; callers are logged by address and user agent, and only rules with who.anonymous let them in.",
           "type": "string",
           "enum": [
             "vulnesis",
@@ -63,6 +63,7 @@
             "bluesky",
             "did",
             "sqrl",
+            "webBotAuth",
             "none"
           ]
         },
@@ -292,6 +293,28 @@
               "maxLength": 253
             }
           }
+        },
+        "webBotAuth": {
+          "description": "Settings for type webBotAuth.",
+          "type": "object",
+          "required": [
+            "directories"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "directories": {
+              "description": "The key directories that are accepted, each by its https address, as the Signature-Agent header says it. Only a host: its well-known address. A host can have the directories of many agents, and only the one that is written here counts. A key proves that it is from there, and nothing about who runs it.",
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 100,
+              "uniqueItems": true,
+              "items": {
+                "type": "string",
+                "maxLength": 300,
+                "pattern": "^https://[a-z0-9]([a-z0-9-]*[a-z0-9])?(\\.[a-z0-9]([a-z0-9-]*[a-z0-9])?)+(:[0-9]{1,5})?(/[^?#\\s]*)?$"
+              }
+            }
+          }
         }
       },
       "allOf": [
@@ -342,6 +365,11 @@
                 {
                   "required": [
                     "bluesky"
+                  ]
+                },
+                {
+                  "required": [
+                    "webBotAuth"
                   ]
                 }
               ]
@@ -394,6 +422,11 @@
                   "required": [
                     "bluesky"
                   ]
+                },
+                {
+                  "required": [
+                    "webBotAuth"
+                  ]
                 }
               ]
             }
@@ -444,6 +477,11 @@
                 {
                   "required": [
                     "bluesky"
+                  ]
+                },
+                {
+                  "required": [
+                    "webBotAuth"
                   ]
                 }
               ]
@@ -498,6 +536,11 @@
                   "required": [
                     "bluesky"
                   ]
+                },
+                {
+                  "required": [
+                    "webBotAuth"
+                  ]
                 }
               ]
             }
@@ -548,6 +591,11 @@
                 {
                   "required": [
                     "bluesky"
+                  ]
+                },
+                {
+                  "required": [
+                    "webBotAuth"
                   ]
                 }
               ]
@@ -600,6 +648,11 @@
                   "required": [
                     "bluesky"
                   ]
+                },
+                {
+                  "required": [
+                    "webBotAuth"
+                  ]
                 }
               ]
             }
@@ -651,6 +704,11 @@
                   "required": [
                     "bluesky"
                   ]
+                },
+                {
+                  "required": [
+                    "webBotAuth"
+                  ]
                 }
               ]
             }
@@ -701,6 +759,11 @@
                 {
                   "required": [
                     "bluesky"
+                  ]
+                },
+                {
+                  "required": [
+                    "webBotAuth"
                   ]
                 }
               ]
@@ -755,6 +818,11 @@
                   "required": [
                     "bluesky"
                   ]
+                },
+                {
+                  "required": [
+                    "webBotAuth"
+                  ]
                 }
               ]
             }
@@ -808,6 +876,11 @@
                   "required": [
                     "bluesky"
                   ]
+                },
+                {
+                  "required": [
+                    "webBotAuth"
+                  ]
                 }
               ]
             }
@@ -855,6 +928,11 @@
                 {
                   "required": [
                     "saml"
+                  ]
+                },
+                {
+                  "required": [
+                    "webBotAuth"
                   ]
                 }
               ]
@@ -909,6 +987,11 @@
                   "required": [
                     "bluesky"
                   ]
+                },
+                {
+                  "required": [
+                    "webBotAuth"
+                  ]
                 }
               ]
             }
@@ -926,6 +1009,67 @@
             ]
           },
           "then": {
+            "not": {
+              "anyOf": [
+                {
+                  "required": [
+                    "oidc"
+                  ]
+                },
+                {
+                  "required": [
+                    "tailscale"
+                  ]
+                },
+                {
+                  "required": [
+                    "cidr"
+                  ]
+                },
+                {
+                  "required": [
+                    "header"
+                  ]
+                },
+                {
+                  "required": [
+                    "hmac"
+                  ]
+                },
+                {
+                  "required": [
+                    "saml"
+                  ]
+                },
+                {
+                  "required": [
+                    "bluesky"
+                  ]
+                },
+                {
+                  "required": [
+                    "webBotAuth"
+                  ]
+                }
+              ]
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "webBotAuth"
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "required": [
+              "webBotAuth"
+            ],
             "not": {
               "anyOf": [
                 {
@@ -1014,6 +1158,11 @@
                 {
                   "required": [
                     "bluesky"
+                  ]
+                },
+                {
+                  "required": [
+                    "webBotAuth"
                   ]
                 }
               ]

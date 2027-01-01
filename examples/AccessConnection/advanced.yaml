@@ -1,0 +1,66 @@
+apiVersion: vulnetix.com/v1
+kind: AccessConnection
+metadata:
+  name: entra
+spec:
+  displayName: Acme directory
+  type: entra
+  vaultEntry: entra-reader
+  entra:
+    tenantId: 11111111-2222-3333-4444-555555555555
+    clientId: 99999999-8888-7777-6666-555555555555
+  everyHours: 6
+  distinct: block
+  unidentified: block
+  direct: button
+---
+apiVersion: vulnetix.com/v1
+kind: AccessConnection
+metadata:
+  name: google
+spec:
+  type: google
+  vaultEntry: google-reader
+  google:
+    domain: acme.example
+    admin: it@acme.example
+---
+apiVersion: vulnetix.com/v1
+kind: AccessConnection
+metadata:
+  name: okta
+spec:
+  type: okta
+  vaultEntry: okta-reader
+  okta:
+    domain: acme.okta.example
+    clientId: 0oa1example
+---
+apiVersion: vulnetix.com/v1
+kind: AccessConnection
+metadata:
+  name: github
+spec:
+  type: github
+  github:
+    organization: acme
+  unidentified: allow
+---
+apiVersion: vulnetix.com/v1
+kind: AccessConnection
+metadata:
+  name: aws
+spec:
+  type: aws
+  aws:
+    accountId: "123456789012"
+---
+apiVersion: vulnetix.com/v1
+kind: AccessConnection
+metadata:
+  name: slack
+spec:
+  type: slack
+  vaultEntry: slack-reader
+  slack:
+    enterpriseId: E0123ABCD

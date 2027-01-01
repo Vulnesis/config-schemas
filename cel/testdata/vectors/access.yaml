@@ -147,3 +147,18 @@ vectors:
   - name: nested comprehensions over groups exceed the estimated cost
     expr: groups.exists(a, groups.exists(b, a + b == 'x'))
     error: cost
+
+  - name: an agent that acts for a person
+    expr: callerKind == 'agent' && actor != '' && identity != ''
+    input: {callerKind: agent, actor: 66666666-aaaa, identity: sam}
+    want: true
+
+  - name: what an unidentified caller says it is
+    expr: callerKind == 'unidentified' && origin == 'gptbot'
+    input: {callerKind: unidentified, origin: gptbot}
+    want: true
+
+  - name: no sign of an agent
+    expr: callerKind == 'person' && actor == '' && origin == ''
+    input: {callerKind: person}
+    want: true
