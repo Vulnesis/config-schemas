@@ -1,0 +1,8 @@
+# an empty sign would look like it fits every program
+apiVersion: vulnetix.com/v1
+kind: AccessProgram
+metadata:
+  name: x
+spec:
+  match:
+    - {}

@@ -1,0 +1,8 @@
+# a path must be a full one
+apiVersion: vulnetix.com/v1
+kind: AccessProgram
+metadata:
+  name: x
+spec:
+  match:
+    - paths: [bin/x]

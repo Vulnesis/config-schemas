@@ -1,0 +1,9 @@
+# what may not run has nothing to touch
+apiVersion: vulnetix.com/v1
+kind: AccessRule
+metadata:
+  name: x
+spec:
+  effect: deny
+  programs: [b]
+  ringfence: {memory: {otherwise: deny}}

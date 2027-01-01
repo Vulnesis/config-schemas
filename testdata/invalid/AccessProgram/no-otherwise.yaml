@@ -1,0 +1,10 @@
+# what the lists do not name must be said
+apiVersion: vulnetix.com/v1
+kind: AccessProgram
+metadata:
+  name: x
+spec:
+  match:
+    - package: deb/x
+  ringfence:
+    readFiles: {allow: [/x]}

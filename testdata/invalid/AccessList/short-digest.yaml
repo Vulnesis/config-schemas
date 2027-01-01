@@ -1,0 +1,8 @@
+# a digest is whole or it is none
+apiVersion: vulnetix.com/v1
+kind: AccessList
+metadata:
+  name: x
+spec:
+  use: deny
+  entries: ["sha256:abcd+"]

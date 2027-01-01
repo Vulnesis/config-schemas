@@ -1,0 +1,8 @@
+# permission for everything that Python reads is not meant by this
+apiVersion: vulnetix.com/v1
+kind: AccessProgram
+metadata:
+  name: x
+spec:
+  match:
+    - interpreter: {package: deb/python3}

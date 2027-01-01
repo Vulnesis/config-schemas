@@ -1,0 +1,10 @@
+# a port is a number
+apiVersion: vulnetix.com/v1
+kind: AccessProgram
+metadata:
+  name: x
+spec:
+  match:
+    - package: deb/x
+  ringfence:
+    network: {otherwise: deny, allow: ["acme.example:https"]}

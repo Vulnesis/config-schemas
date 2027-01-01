@@ -1,0 +1,8 @@
+# not both
+apiVersion: vulnetix.com/v1
+kind: AccessHost
+metadata:
+  name: x
+spec:
+  id: 5f0c7c0e-8d0f-4a7e-9f52-0a3c4b1d2e3f
+  proof: {method: m, subject: s}

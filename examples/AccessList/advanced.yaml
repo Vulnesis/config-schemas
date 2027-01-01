@@ -23,3 +23,17 @@ spec:
   use: allow
   apps: [payroll]
   entries: [203.0.113.0/24]
+---
+apiVersion: vulnetix.com/v1
+kind: AccessList
+metadata:
+  name: forbidden-tools
+spec:
+  use: deny
+  displayName: Forbidden tools
+  entries:
+    - sha256:2c26b46b68ffc68ff99b453c1d30413413422d706483bfa0f98a5e886266e7ae
+    - package:deb/nmap
+    - app:flatpak/org.example.*
+    - signer:Example Games Ltd
+    - path:/home/*/Downloads/**

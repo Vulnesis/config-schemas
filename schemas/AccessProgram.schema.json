@@ -1,0 +1,224 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Vulnetix/config-schemas/releases/download/v0.0.0-dev/AccessProgram.schema.json",
+  "title": "AccessProgram",
+  "x-vulnetix": {
+    "validateOnly": false,
+    "singleton": false,
+    "dependsOn": [],
+    "secrets": [],
+    "celFields": []
+  },
+  "description": "A program on enrolled hosts, for AccessRules to name: how the host recognises it, and what it may touch wherever it runs.",
+  "type": "object",
+  "required": [
+    "apiVersion",
+    "kind",
+    "metadata",
+    "spec"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "$schema": {
+      "type": "string"
+    },
+    "apiVersion": {
+      "$ref": "common.schema.json#/$defs/apiVersion"
+    },
+    "kind": {
+      "const": "AccessProgram"
+    },
+    "metadata": {
+      "$ref": "common.schema.json#/$defs/metadata"
+    },
+    "spec": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "match"
+      ],
+      "properties": {
+        "displayName": {
+          "description": "The name in the console and in messages. Left out, metadata.name is shown.",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "publisher": {
+          "description": "Who makes it, for the people who review it.",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "match": {
+          "description": "How it is recognised. One that fits is enough.",
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 100,
+          "uniqueItems": true,
+          "items": {
+            "description": "One way to recognise the program. All that is set must fit. For a script this is about the script and not about what reads it.",
+            "type": "object",
+            "additionalProperties": false,
+            "required": [],
+            "properties": {
+              "package": {
+                "description": "The package it is part of, as the kind and the name: deb/firefox, rpm/firefox, arch/firefox, nix/firefox. * is any run of characters. Only a file that is unchanged since the package brought it counts.",
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 256,
+                "pattern": "^[^/\\s]+/\\S+$"
+              },
+              "app": {
+                "description": "The app or image it is part of: flatpak/org.mozilla.firefox, snap/firefox, appimage/Name or image/docker.io/library/nginx. * is any run of characters.",
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 512,
+                "pattern": "^[^/\\s]+/\\S+$"
+              },
+              "signer": {
+                "description": "Who signed the package, the app or the file, as the console shows it. * is any run of characters.",
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 512
+              },
+              "sha256": {
+                "description": "SHA-256 digests of the file. A new version has another one.",
+                "type": "array",
+                "minItems": 1,
+                "maxItems": 500,
+                "uniqueItems": true,
+                "items": {
+                  "type": "string",
+                  "pattern": "^[0-9a-f]{64}$"
+                }
+              },
+              "paths": {
+                "description": "Full paths. * is part of one name and ** any number of folders. The weakest sign: whoever can write there can put another program in its place.",
+                "type": "array",
+                "minItems": 1,
+                "maxItems": 100,
+                "uniqueItems": true,
+                "items": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 1024,
+                  "pattern": "^/"
+                }
+              },
+              "interpreter": {
+                "description": "For a script: what must read it. Left out, anything may.",
+                "type": "object",
+                "additionalProperties": false,
+                "required": [],
+                "properties": {
+                  "package": {
+                    "description": "The package it is part of, as the kind and the name: deb/firefox, rpm/firefox, arch/firefox, nix/firefox. * is any run of characters. Only a file that is unchanged since the package brought it counts.",
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 256,
+                    "pattern": "^[^/\\s]+/\\S+$"
+                  },
+                  "app": {
+                    "description": "The app or image it is part of: flatpak/org.mozilla.firefox, snap/firefox, appimage/Name or image/docker.io/library/nginx. * is any run of characters.",
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 512,
+                    "pattern": "^[^/\\s]+/\\S+$"
+                  },
+                  "signer": {
+                    "description": "Who signed the package, the app or the file, as the console shows it. * is any run of characters.",
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 512
+                  },
+                  "sha256": {
+                    "description": "SHA-256 digests of the file. A new version has another one.",
+                    "type": "array",
+                    "minItems": 1,
+                    "maxItems": 500,
+                    "uniqueItems": true,
+                    "items": {
+                      "type": "string",
+                      "pattern": "^[0-9a-f]{64}$"
+                    }
+                  },
+                  "paths": {
+                    "description": "Full paths. * is part of one name and ** any number of folders. The weakest sign: whoever can write there can put another program in its place.",
+                    "type": "array",
+                    "minItems": 1,
+                    "maxItems": 100,
+                    "uniqueItems": true,
+                    "items": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 1024,
+                      "pattern": "^/"
+                    }
+                  }
+                },
+                "anyOf": [
+                  {
+                    "required": [
+                      "package"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "app"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "signer"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "sha256"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "paths"
+                    ]
+                  }
+                ]
+              }
+            },
+            "anyOf": [
+              {
+                "required": [
+                  "package"
+                ]
+              },
+              {
+                "required": [
+                  "app"
+                ]
+              },
+              {
+                "required": [
+                  "signer"
+                ]
+              },
+              {
+                "required": [
+                  "sha256"
+                ]
+              },
+              {
+                "required": [
+                  "paths"
+                ]
+              }
+            ]
+          }
+        },
+        "ringfence": {
+          "$ref": "common.schema.json#/$defs/ringfence"
+        }
+      }
+    }
+  }
+}

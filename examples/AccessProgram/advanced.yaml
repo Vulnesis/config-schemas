@@ -1,0 +1,51 @@
+apiVersion: vulnetix.com/v1
+kind: AccessProgram
+metadata:
+  name: payroll-export
+spec:
+  displayName: Payroll export
+  publisher: Acme Finance
+  match:
+    - sha256: [2c26b46b68ffc68ff99b453c1d30413413422d706483bfa0f98a5e886266e7ae]
+      interpreter:
+        package: deb/python3*
+        signer: Debian
+    - paths: [/srv/jobs/*.ps1]
+      interpreter:
+        app: snap/powershell
+        sha256: [2c26b46b68ffc68ff99b453c1d30413413422d706483bfa0f98a5e886266e7ae]
+        paths: [/snap/powershell/*/opt/powershell/pwsh]
+    - package: nix/payroll-export
+    - app: flatpak/example.acme.Payroll
+      signer: Acme*
+    - paths: [/opt/payroll/bin/*, /opt/payroll/tools/**]
+  ringfence:
+    watchOnly: false
+    readFiles:
+      otherwise: deny
+      allow: [/opt/payroll/**, ~/Payroll/**]
+      deny: [~/Payroll/private/**]
+    writeFiles:
+      otherwise: deny
+      allow: [~/Payroll/out/**]
+      deny: [~/Payroll/out/signed/**]
+    network:
+      otherwise: deny
+      allow: ["payroll.acme.example:443", "*.bank.example", 10.20.0.0/16, "[2001:db8::/32]:443"]
+      deny: ["10.20.0.1:22"]
+    programs:
+      otherwise: deny
+      allow: [/usr/bin/gpg, firefox]
+      deny: [/usr/bin/gpgconf]
+    sockets:
+      otherwise: deny
+      allow: ["/run/user/*/wayland-*"]
+      deny: [/run/docker.sock, "@secret", "dbus:org.freedesktop.secrets"]
+    memory:
+      otherwise: deny
+      allow: [executable]
+      deny: [trace]
+    devices:
+      otherwise: deny
+      allow: [gpu]
+      deny: [camera]

@@ -1,0 +1,19 @@
+apiVersion: vulnetix.com/v1
+kind: AccessHost
+metadata:
+  name: ana-laptop
+spec:
+  displayName: Ana's laptop
+  proof:
+    method: corp-certificate
+    subject: lt-0042.acme.example
+  groups: [laptops, finance]
+  owner: ana@acme.example
+  profile: laptops
+---
+apiVersion: vulnetix.com/v1
+kind: AccessHost
+metadata:
+  name: build-server
+spec:
+  id: 5f0c7c0e-8d0f-4a7e-9f52-0a3c4b1d2e3f

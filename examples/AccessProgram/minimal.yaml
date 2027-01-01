@@ -1,0 +1,7 @@
+apiVersion: vulnetix.com/v1
+kind: AccessProgram
+metadata:
+  name: firefox
+spec:
+  match:
+    - package: "*/firefox"

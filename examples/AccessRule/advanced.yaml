@@ -34,3 +34,47 @@ spec:
     lists: [offices]
   when: now.getHours('Australia/Sydney') >= 7 && !path.glob('/pages/legal/**')
   expiresAt: 2027-06-30T00:00:00Z
+---
+apiVersion: vulnetix.com/v1
+kind: AccessRule
+metadata:
+  name: payroll-in-finance
+spec:
+  effect: allow
+  reason: Finance exports the payroll on its own laptops
+  programs: [payroll-export]
+  who:
+    groups: [finance]
+    hosts: [ana-laptop]
+    hostGroups: [laptops]
+    hostMethods: [corp-certificate]
+  ringfence:
+    watchOnly: false
+    readFiles:
+      otherwise: deny
+      allow: [/opt/payroll/**, ~/Payroll/**]
+      deny: [~/Payroll/private/**]
+    writeFiles:
+      otherwise: deny
+      allow: [~/Payroll/out/**]
+      deny: [~/Payroll/out/signed/**]
+    network:
+      otherwise: deny
+      allow: ["payroll.acme.example:443", "*.bank.example", 10.20.0.0/16, "[2001:db8::/32]:443"]
+      deny: ["10.20.0.1:22"]
+    programs:
+      otherwise: deny
+      allow: [/usr/bin/gpg, firefox]
+      deny: [/usr/bin/gpgconf]
+    sockets:
+      otherwise: deny
+      allow: ["/run/user/*/wayland-*"]
+      deny: [/run/docker.sock, "@secret", "dbus:org.freedesktop.secrets"]
+    memory:
+      otherwise: deny
+      allow: [executable]
+      deny: [trace]
+    devices:
+      otherwise: deny
+      allow: [gpu]
+      deny: [camera]

@@ -1,0 +1,7 @@
+# it says no way
+apiVersion: vulnetix.com/v1
+kind: AccessHostMethod
+metadata:
+  name: x
+spec:
+  displayName: X

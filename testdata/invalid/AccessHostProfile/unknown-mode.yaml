@@ -1,0 +1,7 @@
+# there is no such mode
+apiVersion: vulnetix.com/v1
+kind: AccessHostProfile
+metadata:
+  name: x
+spec:
+  mode: enforce
