@@ -32,6 +32,9 @@ spec:
   heartbeatAlertMinutes: 30
   allowMajorUpdate: true
   updateBaseUrl: https://mirror.example.com/vulnetix/cli
+  sbom: true
+  hbom: true
+  readHomes: false
 ---
 apiVersion: vulnetix.com/v1
 kind: RuntimeSensorPolicy
@@ -49,3 +52,4 @@ spec:
   protection: locked
   heartbeatAlertMinutes: 5
   autoUpdate: false
+  serialNumbers: true
