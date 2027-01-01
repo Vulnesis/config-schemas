@@ -29,3 +29,8 @@ spec:
     arguments: false
     memory: refuse
     containers: image
+  nonHuman:
+    onBehalf: inherit
+    distinct: block
+    unidentified: block
+  agentKeys: true

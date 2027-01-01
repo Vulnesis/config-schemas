@@ -1,0 +1,8 @@
+apiVersion: vulnetix.com/v1
+kind: AccessConnection
+metadata:
+  name: github
+spec:
+  type: github
+  github:
+    organization: acme

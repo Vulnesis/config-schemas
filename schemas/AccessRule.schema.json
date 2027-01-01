@@ -12,7 +12,8 @@
       "AccessHostMethod",
       "AccessIdentity",
       "AccessList",
-      "AccessProgram"
+      "AccessProgram",
+      "VaultEntry"
     ],
     "secrets": [],
     "celFields": [
@@ -87,6 +88,17 @@
             "pattern": "^(\\*|[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?)$"
           }
         },
+        "secrets": {
+          "description": "The keys that it is about, each the shield.name of a VaultEntry. Then request is the request to the service, and not one to the broker. A rule is about apps, programs or keys, and only one with this field permits the use of a key.",
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 200,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]{0,63}$"
+          }
+        },
         "ringfence": {
           "$ref": "common.schema.json#/$defs/ringfence"
         },
@@ -100,6 +112,22 @@
               "description": "true makes an allow count for callers without an identity too, in an app that accepts the method none.",
               "type": "boolean",
               "default": false
+            },
+            "kinds": {
+              "description": "What kind of caller. person: no sign of anything else. agent, service: one on its own, and in a deny also one that acts for a person. unidentified: one that says what it is without proof; it needs no sign-in. Left out of an allow: people, and agents that act for them. Left out of a deny: everybody. What acts for a person never gets more than the person, so an allow for agents alone gives it nothing.",
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 4,
+              "uniqueItems": true,
+              "items": {
+                "type": "string",
+                "enum": [
+                  "person",
+                  "agent",
+                  "service",
+                  "unidentified"
+                ]
+              }
             },
             "identities": {
               "description": "Each the metadata.name of an AccessIdentity.",
@@ -433,6 +461,34 @@
               "effect": {
                 "const": "allow"
               }
+            }
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "secrets"
+            ]
+          },
+          "then": {
+            "not": {
+              "anyOf": [
+                {
+                  "required": [
+                    "apps"
+                  ]
+                },
+                {
+                  "required": [
+                    "programs"
+                  ]
+                },
+                {
+                  "required": [
+                    "ringfence"
+                  ]
+                }
+              ]
             }
           }
         }

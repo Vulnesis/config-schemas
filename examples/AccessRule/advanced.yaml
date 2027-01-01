@@ -78,3 +78,19 @@ spec:
       otherwise: deny
       allow: [gpu]
       deny: [camera]
+---
+apiVersion: vulnetix.com/v1
+kind: AccessRule
+metadata:
+  name: agents-read-issues
+spec:
+  effect: allow
+  reason: People and their agents read issues at GitHub, and so does the release notes agent
+  secrets: [GITHUB_TOKEN]
+  who:
+    kinds: [person, agent]
+    groups: [engineering]
+  request:
+    hosts: [api.github.com]
+    paths: [/repos/acme/**, /graphql]
+    methods: [GET, POST]

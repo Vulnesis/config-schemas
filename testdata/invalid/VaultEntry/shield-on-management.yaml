@@ -1,0 +1,15 @@
+# an admin key is never used for a request of an agent
+apiVersion: vulnetix.com/v1
+kind: VaultEntry
+metadata:
+  name: x
+spec:
+  type: management
+  provider: openai
+  name: Admin
+  value: { env: K }
+  shield:
+    name: KEY_A
+    about: A key.
+    hosts: [api.example.com]
+    ways: [{ as: bearer }]

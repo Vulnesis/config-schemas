@@ -351,6 +351,9 @@ type Access struct {
 	Groups       []string            `json:"groups" yaml:"groups"`
 	Role         string              `json:"role" yaml:"role"`
 	SignedInWith string              `json:"signedInWith" yaml:"signedInWith"`
+	CallerKind   string              `json:"callerKind" yaml:"callerKind"`
+	Actor        string              `json:"actor" yaml:"actor"`
+	Origin       string              `json:"origin" yaml:"origin"`
 	Claims       map[string][]string `json:"claims" yaml:"claims"`
 	Now          time.Time           `json:"now" yaml:"now"`
 }
@@ -378,6 +381,9 @@ func (a Access) vars(clock time.Time) map[string]any {
 		"groups":       strs(a.Groups),
 		"role":         a.Role,
 		"signedInWith": a.SignedInWith,
+		"callerKind":   a.CallerKind,
+		"actor":        a.Actor,
+		"origin":       a.Origin,
 		"claims":       claims,
 		"now":          orNow(a.Now, clock),
 	}

@@ -1,0 +1,8 @@
+# origins are about apps
+apiVersion: vulnetix.com/v1
+kind: AccessHostProfile
+metadata:
+  name: x
+spec:
+  nonHuman:
+    originsPerMonth: 5

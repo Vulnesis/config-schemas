@@ -1,0 +1,12 @@
+# somebody has to answer for it
+apiVersion: vulnetix.com/v1
+kind: AccessIdentity
+metadata:
+  name: x
+spec:
+  nonHuman:
+    kind: agent
+  links:
+    - type: oidc
+      issuer: https://idp.example
+      subject: a

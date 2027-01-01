@@ -1,0 +1,11 @@
+# zero origins is the option block
+apiVersion: vulnetix.com/v1
+kind: AccessProvider
+metadata:
+  name: x
+spec:
+  displayName: x
+  match:
+    - host: a.example
+  nonHuman:
+    originsPerMonth: 0

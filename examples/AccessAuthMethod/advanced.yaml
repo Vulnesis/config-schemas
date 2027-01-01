@@ -108,3 +108,12 @@ spec:
   type: bluesky
   bluesky:
     server: https://pds.acme.example
+---
+apiVersion: vulnetix.com/v1
+kind: AccessAuthMethod
+metadata:
+  name: signed-agents
+spec:
+  type: webBotAuth
+  webBotAuth:
+    directories: [https://agents.acme.example, https://keys.example.com/agents/release-notes]

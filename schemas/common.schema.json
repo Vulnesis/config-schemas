@@ -502,6 +502,111 @@
         }
       },
       "minProperties": 1
+    },
+    "nonHuman": {
+      "description": "What agents and services may do here. An agent or service is only ever detected: one that hides what it is looks like a person. Who may come at all is decided by AccessRules, and both must allow it.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [],
+      "minProperties": 1,
+      "properties": {
+        "onBehalf": {
+          "description": "One that acts for a person we can name. inherit: it may do what that person may do now, and never more. readOnly: of that, only what reads. It counts as the person.",
+          "type": "string",
+          "enum": [
+            "inherit",
+            "readOnly"
+          ],
+          "default": "inherit"
+        },
+        "distinct": {
+          "description": "One on its own, with an id of its own that was proven, such as a service account or an app registration. It also needs an AccessRule that names it or its kind. Once it is let through it counts as one identity.",
+          "type": "string",
+          "enum": [
+            "block",
+            "readOnly",
+            "readWrite"
+          ],
+          "default": "block"
+        },
+        "unidentified": {
+          "description": "One that says it is an agent or a bot, without proof of which. It also needs an AccessRule with who.kinds unidentified. Each origin that it states counts as one identity.",
+          "type": "string",
+          "enum": [
+            "block",
+            "readOnly",
+            "readWrite"
+          ],
+          "default": "block"
+        },
+        "originsPerMonth": {
+          "description": "How many origins of unidentified callers may come in a calendar month. A caller can invent the name that it states, so this limits what they can cost. The next one is blocked.",
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 100,
+          "default": 10
+        }
+      }
+    },
+    "accessReads": {
+      "description": "Requests that only read although they are a POST, for callers who may only read. GET, HEAD and OPTIONS always count as reading, and every other POST as changing something.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [],
+      "minProperties": 1,
+      "properties": {
+        "paths": {
+          "description": "Every POST here only reads, such as a search.",
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 100,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 1024,
+            "pattern": "^/"
+          }
+        },
+        "graphql": {
+          "description": "GraphQL addresses. The text of each request is read: only queries pass. A mutation, a subscription, a stored query and one that cannot be read do not.",
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 20,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 1024,
+            "pattern": "^/"
+          }
+        },
+        "mcp": {
+          "description": "Addresses of MCP servers. Listing and reading pass, and a tool only when it is in tools.",
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 20,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 1024,
+            "pattern": "^/"
+          }
+        },
+        "tools": {
+          "description": "Names of MCP tools that only read. What a server says of its own tools is not believed.",
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 500,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256
+          }
+        }
+      }
     }
   }
 }

@@ -256,6 +256,46 @@
               "default": "image"
             }
           }
+        },
+        "nonHuman": {
+          "description": "What programs that are known agents may do on these hosts. An agent that a signed-in person started acts for that person. One without a person is on its own. unidentified is an agent that no package, signature or digest names. readOnly: it writes only in its own folders.",
+          "type": "object",
+          "additionalProperties": false,
+          "required": [],
+          "minProperties": 1,
+          "properties": {
+            "onBehalf": {
+              "type": "string",
+              "enum": [
+                "inherit",
+                "readOnly"
+              ],
+              "default": "inherit"
+            },
+            "distinct": {
+              "type": "string",
+              "enum": [
+                "block",
+                "readOnly",
+                "readWrite"
+              ],
+              "default": "block"
+            },
+            "unidentified": {
+              "type": "string",
+              "enum": [
+                "block",
+                "readOnly",
+                "readWrite"
+              ],
+              "default": "block"
+            }
+          }
+        },
+        "agentKeys": {
+          "description": "Whether programs on these hosts can use keys through Secret Shield, on a socket of the host and for the person who is signed in. Which keys is decided by AccessRules.",
+          "type": "boolean",
+          "default": true
         }
       }
     }

@@ -1,0 +1,9 @@
+# the settings are those of the type
+apiVersion: vulnetix.com/v1
+kind: AccessConnection
+metadata:
+  name: x
+spec:
+  type: github
+  aws:
+    accountId: "123456789012"

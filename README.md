@@ -41,7 +41,7 @@ Reference documentation for every kind is at https://docs.vulnes.is (the Platfor
 | `Member` | v1.5.0 | A person in the organisation by email, with their role. A new member is invited and reports `Pending` until they accept. Since v1.18.0 a person can hold the `developer` role: they apply Platform IaC (every kind except `Organization`, `Member`, `ServiceAccount` and `VaultEntry`) and manage nothing else. |
 | `ServiceAccount` | v1.5.0 | A CI credential that is not a person. Its API key is returned once, by the apply that creates it. Since v1.17.0 it can hold the `developer` or `owner` role (`role`); `developer` is the credential for Terraform and CI that apply Platform IaC (every kind except `Organization`, `Member`, `ServiceAccount` and `VaultEntry`). v1.16.0 offered `admin` instead; that role is retired, so the schema still reads the word and the server refuses it. |
 | `NotificationDefaults` | v1.5.0 | Which events are pushed to people who have not chosen for themselves. One per tenant. |
-| `VaultEntry` | v1.5.0 | A secret in the tenant's vault (provider key, environment variable or management key) with its grants per surface. The value is sent once and never exported. |
+| `VaultEntry` | v1.5.0 | A secret in the tenant's vault (provider key, environment variable or management key) with its grants per surface. The value is sent once and never exported. Since v1.26.0 agents can use one through Secret Shield without getting it (`shield`). |
 | `GitHubInstallation` | v1.5.0 | Adopts an installation of the Vulnesis GitHub App by its installation id. The App is installed on GitHub; deleting the document does not uninstall it. |
 | `ForgeConnection` | v1.5.0 | How the Software Factory reaches GitLab, Gitea, Forgejo or GitHub Enterprise Server: a bot token or a GHES App, and an optional OAuth application for members' own sign-in. |
 | `WizConnection` | v1.5.0 | The Wiz service account, verified from inside the connected AWS account. One per tenant; a change replaces it. |
@@ -71,15 +71,16 @@ Reference documentation for every kind is at https://docs.vulnes.is (the Platfor
 | `RegistryConnection` | v1.10.0 | A private npm, PyPI, Maven or OCI registry that scans may read, with its scope. The credential is kept in the secrets vault. |
 | `ComplianceTarget` | v1.11.0 | A compliance obligation and how often it is measured: a report framework run on a cadence, or a SLSA level, NIST SSDF or cryptography (CEL over the CBOM) target that is evaluated. |
 | `AccessApp` | v1.23.0 | An app or API behind the Access Broker: the names clients use, where it runs, the providers its requests can be for and the ways to sign in. |
-| `AccessProvider` | v1.23.0 | How the Access Broker recognises which service a request is for, and the vault secret it attaches. |
-| `AccessAuthMethod` | v1.23.0 | A way for callers of the Access Broker to prove who they are: Vulnesis, OpenID Connect, SAML, Tailscale, WireGuard, SSH, Nostr, Bluesky, a DID, SQRL, a network, a key in a header, a signature, or none. |
-| `AccessIdentity` | v1.23.0 | Ties a member or service account to the keys and accounts they sign in to the Access Broker with. |
-| `AccessRule` | v1.23.0 | Who may do what through the Access Broker, by identity, claims, path, method, source and a CEL condition. |
+| `AccessProvider` | v1.23.0 | How the Access Broker recognises which service a request is for, and the vault secret it attaches. Since v1.26.0 also what agents and services may do there (`nonHuman`) and which requests only read (`reads`). |
+| `AccessAuthMethod` | v1.23.0 | A way for callers of the Access Broker to prove who they are: Vulnesis, OpenID Connect, SAML, Tailscale, WireGuard, SSH, Nostr, Bluesky, a DID, SQRL, a network, a key in a header, a signature, or none. Since v1.26.0 also Web Bot Auth. |
+| `AccessIdentity` | v1.23.0 | Ties a member or service account to the keys and accounts they sign in to the Access Broker with. Since v1.26.0 also an agent or service with no role here (`nonHuman`), and the members who answer for it. |
+| `AccessRule` | v1.23.0 | Who may do what through the Access Broker, by identity, claims, path, method, source and a CEL condition. Since v1.26.0 also by the kind of caller (`who.kinds`), and about keys in Secret Shield (`secrets`). |
 | `AccessList` | v1.23.0 | Addresses or domain names for the Access Broker to refuse, require or test in rules, written here or read from a feed. |
 | `AccessProgram` | v1.25.0 | A program on enrolled hosts: how a host recognises it, and what it may touch wherever it runs (its ringfence). |
 | `AccessHost` | v1.25.0 | One enrolled host: the name and groups that rules use, whose it is, and its settings. |
-| `AccessHostProfile` | v1.25.0 | Settings that enrolled hosts share: watch or pause, which proofs they need, and what happens offline or without an answer. |
+| `AccessHostProfile` | v1.25.0 | Settings that enrolled hosts share: watch or pause, which proofs they need, and what happens offline or without an answer. Since v1.26.0 also what agents may do there (`nonHuman`, `agentKeys`). |
 | `AccessHostMethod` | v1.25.0 | A way for an enrolled host to prove which one it is: a TPM, a certificate, a cloud or workload token, AWS, a security key, a confidential VM, Kerberos, device management, SSH or a DID. |
+| `AccessConnection` | v1.26.0 | A read of the service accounts, apps and tokens at Entra, Google Workspace, Okta, GitHub, AWS or Slack, and what to do with those that go around the Access Broker. |
 
 A field or kind whose description says "Not stored yet" (`CloudSensors` for one account), and the whole of `VexSource`, is ahead of the server: it validates today, and applying it needs the backend change the description names.
 

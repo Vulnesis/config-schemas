@@ -1,0 +1,7 @@
+# every directory would be accepted
+apiVersion: vulnetix.com/v1
+kind: AccessAuthMethod
+metadata:
+  name: x
+spec:
+  type: webBotAuth

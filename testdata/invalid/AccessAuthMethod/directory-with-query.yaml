@@ -1,0 +1,9 @@
+# a key directory is one address
+apiVersion: vulnetix.com/v1
+kind: AccessAuthMethod
+metadata:
+  name: x
+spec:
+  type: webBotAuth
+  webBotAuth:
+    directories: ["https://agents.example/keys?agent=a"]

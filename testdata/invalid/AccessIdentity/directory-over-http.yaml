@@ -1,0 +1,12 @@
+# a key directory is read over https
+apiVersion: vulnetix.com/v1
+kind: AccessIdentity
+metadata:
+  name: x
+spec:
+  nonHuman:
+    kind: agent
+    owners: [sam@acme.example]
+  links:
+    - type: webBotAuth
+      issuer: http://agents.example

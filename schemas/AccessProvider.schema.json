@@ -201,6 +201,12 @@
               "name"
             ]
           }
+        },
+        "nonHuman": {
+          "$ref": "common.schema.json#/$defs/nonHuman"
+        },
+        "reads": {
+          "$ref": "common.schema.json#/$defs/accessReads"
         }
       }
     }

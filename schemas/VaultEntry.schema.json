@@ -47,9 +47,9 @@
             "additionalProperties": false,
             "properties": {
               "surface": {
-                "description": "pix_sandbox: Pix sandboxes, by their canonical sandbox id, which survives relaunches. belai_host: self-hosted Belai hosts, by host id. ai_firewall: AI Firewall callers, by the id of the principal that owns the Vulnetix API key making the request.",
+                "description": "pix_sandbox: Pix sandboxes, by their canonical sandbox id, which survives relaunches. belai_host: self-hosted Belai hosts, by host id. ai_firewall: AI Firewall callers, by the id of the principal that owns the Vulnetix API key making the request. secret_shield: Secret Shield, which adds the value to a request and never hands it over. It needs shield, and covers every subject: who may use the key is decided by AccessRules.",
                 "type": "string",
-                "enum": ["pix_sandbox", "belai_host", "ai_firewall"]
+                "enum": ["pix_sandbox", "belai_host", "ai_firewall", "secret_shield"]
               },
               "effect": {
                 "description": "allow lets the subjects use the value; deny takes subjects away from an allow, and wins over it.",
@@ -75,6 +75,471 @@
             ]
           }
         },
+        "shield": {
+          "description": "How agents may use the value through Secret Shield. They name it, and the Access Broker adds it to their request. They never get it. At least 8 characters are needed, so that it can be taken out of an answer.",
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "name",
+            "about",
+            "hosts",
+            "ways"
+          ],
+          "properties": {
+            "name": {
+              "description": "The name that agents use, such as GITHUB_TOKEN. No other entry may have it.",
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]{0,63}$"
+            },
+            "about": {
+              "description": "What the key is for. Agents read this to choose, so write it for them.",
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 300,
+              "pattern": "^[^\\r\\n]+$"
+            },
+            "hosts": {
+              "description": "The only hosts that the key goes to, exactly, with a port when it is not 443. Always over https, and never to an address inside a network.",
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 20,
+              "uniqueItems": true,
+              "items": {
+                "type": "string",
+                "maxLength": 260,
+                "pattern": "^[a-z0-9]([a-z0-9-]*[a-z0-9])?(\\.[a-z0-9]([a-z0-9-]*[a-z0-9])?)+(:[0-9]{1,5})?$"
+              }
+            },
+            "paths": {
+              "description": "The only paths. Left out: every path that is not closed.",
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 100,
+              "uniqueItems": true,
+              "items": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 1024,
+                "pattern": "^/"
+              }
+            },
+            "closed": {
+              "description": "Paths that are never used, whatever a rule says: those that show a key or make a new one.",
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 100,
+              "uniqueItems": true,
+              "items": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 1024,
+                "pattern": "^/"
+              }
+            },
+            "methods": {
+              "description": "The only HTTP methods. Left out: every method.",
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 7,
+              "uniqueItems": true,
+              "items": {
+                "type": "string",
+                "enum": [
+                  "GET",
+                  "HEAD",
+                  "POST",
+                  "PUT",
+                  "PATCH",
+                  "DELETE",
+                  "OPTIONS"
+                ]
+              }
+            },
+            "ways": {
+              "description": "How the key is added. An agent picks one of these and cannot change it. body puts the key into the text of a request: a service that stores the text then also stores the key.",
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 12,
+              "uniqueItems": true,
+              "items": {
+                "oneOf": [
+                  {
+                    "description": "Authorization: Bearer.",
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "as"
+                    ],
+                    "properties": {
+                      "as": {
+                        "const": "bearer"
+                      }
+                    }
+                  },
+                  {
+                    "description": "Authorization: Basic, with the key as the password. Without a username the key is the name.",
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "as"
+                    ],
+                    "properties": {
+                      "as": {
+                        "const": "basic"
+                      },
+                      "username": {
+                        "description": "The name before the key.",
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 256,
+                        "pattern": "^[^:\\r\\n]+$"
+                      }
+                    }
+                  },
+                  {
+                    "description": "A header.",
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "as",
+                      "name"
+                    ],
+                    "properties": {
+                      "as": {
+                        "const": "header"
+                      },
+                      "name": {
+                        "description": "The header.",
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 128,
+                        "pattern": "^[A-Za-z0-9!#$%&'*+.^_`|~-]{1,128}$"
+                      },
+                      "prefix": {
+                        "description": "Text before the key, such as \"token \".",
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 64,
+                        "pattern": "^[^\\r\\n]+$"
+                      }
+                    }
+                  },
+                  {
+                    "description": "A field in the address.",
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "as",
+                      "name"
+                    ],
+                    "properties": {
+                      "as": {
+                        "const": "query"
+                      },
+                      "name": {
+                        "description": "The field.",
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 128,
+                        "pattern": "^[A-Za-z0-9!#$%&'*+.^_`|~-]{1,128}$"
+                      }
+                    }
+                  },
+                  {
+                    "description": "In the path, where the agent writes :key:.",
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "as"
+                    ],
+                    "properties": {
+                      "as": {
+                        "const": "path"
+                      }
+                    }
+                  },
+                  {
+                    "description": "A cookie.",
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "as",
+                      "name"
+                    ],
+                    "properties": {
+                      "as": {
+                        "const": "cookie"
+                      },
+                      "name": {
+                        "description": "The cookie.",
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 128,
+                        "pattern": "^[A-Za-z0-9!#$%&'*+.^_`|~-]{1,128}$"
+                      }
+                    }
+                  },
+                  {
+                    "description": "In the text of the request.",
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "as",
+                      "at"
+                    ],
+                    "properties": {
+                      "as": {
+                        "const": "body"
+                      },
+                      "at": {
+                        "description": "A JSON pointer such as /auth/token, or the name of a form field or part.",
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 256
+                      }
+                    }
+                  },
+                  {
+                    "description": "A signature with the key, in a header.",
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "as",
+                      "name"
+                    ],
+                    "properties": {
+                      "as": {
+                        "const": "hmac"
+                      },
+                      "name": {
+                        "description": "The header of the signature.",
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 128,
+                        "pattern": "^[A-Za-z0-9!#$%&'*+.^_`|~-]{1,128}$"
+                      },
+                      "hash": {
+                        "type": "string",
+                        "enum": [
+                          "sha256",
+                          "sha512",
+                          "sha1"
+                        ],
+                        "default": "sha256"
+                      },
+                      "over": {
+                        "description": "What is signed: a text with {body}, {method}, {path} and {time}.",
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 256,
+                        "default": "{body}"
+                      },
+                      "encoding": {
+                        "type": "string",
+                        "enum": [
+                          "hex",
+                          "base64"
+                        ],
+                        "default": "hex"
+                      },
+                      "prefix": {
+                        "description": "Text before the signature, such as \"sha256=\".",
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 64,
+                        "pattern": "^[^\\r\\n]+$"
+                      },
+                      "timeName": {
+                        "description": "A header that says the time, in seconds since 1970.",
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 128,
+                        "pattern": "^[A-Za-z0-9!#$%&'*+.^_`|~-]{1,128}$"
+                      }
+                    }
+                  },
+                  {
+                    "description": "AWS Signature Version 4, with the key as the secret access key.",
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "as",
+                      "accessKeyId",
+                      "service"
+                    ],
+                    "properties": {
+                      "as": {
+                        "const": "aws"
+                      },
+                      "accessKeyId": {
+                        "description": "The access key id.",
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 128,
+                        "pattern": "^[A-Za-z0-9]+$"
+                      },
+                      "service": {
+                        "description": "Such as s3 or sts.",
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 40,
+                        "pattern": "^[a-z0-9-]+$"
+                      },
+                      "region": {
+                        "description": "Left out: the agent says it.",
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 40,
+                        "pattern": "^[a-z0-9-]+$"
+                      }
+                    }
+                  },
+                  {
+                    "description": "A short token that the key signs, sent as Authorization: Bearer.",
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "as",
+                      "alg"
+                    ],
+                    "properties": {
+                      "as": {
+                        "const": "jwt"
+                      },
+                      "alg": {
+                        "type": "string",
+                        "enum": [
+                          "RS256",
+                          "ES256",
+                          "HS256"
+                        ]
+                      },
+                      "claims": {
+                        "description": "Claims beside iat and exp, such as iss.",
+                        "type": "object",
+                        "maxProperties": 20,
+                        "propertyNames": {
+                          "maxLength": 128,
+                          "not": {
+                            "enum": [
+                              "iat",
+                              "exp"
+                            ]
+                          }
+                        },
+                        "additionalProperties": {
+                          "type": "string",
+                          "maxLength": 512
+                        }
+                      },
+                      "keyId": {
+                        "description": "The kid of the token.",
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 128
+                      },
+                      "minutes": {
+                        "description": "How long it is good.",
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 60,
+                        "default": 9
+                      }
+                    }
+                  },
+                  {
+                    "description": "A token that is got with the key, sent as Authorization: Bearer. A provider that gives a new refresh token each time is not supported.",
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "as",
+                      "tokenUrl",
+                      "grant",
+                      "clientId"
+                    ],
+                    "properties": {
+                      "as": {
+                        "const": "oauth"
+                      },
+                      "tokenUrl": {
+                        "description": "Where the token is got.",
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 512,
+                        "pattern": "^https://[^?#\\s]+$"
+                      },
+                      "grant": {
+                        "description": "client_credentials: the key is the client secret. refresh_token: the key is the refresh token. jwt_bearer: the key signs, as for Google service accounts.",
+                        "type": "string",
+                        "enum": [
+                          "client_credentials",
+                          "refresh_token",
+                          "jwt_bearer"
+                        ]
+                      },
+                      "clientId": {
+                        "description": "The client, or for jwt_bearer the issuer.",
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 256
+                      },
+                      "scope": {
+                        "description": "Scopes with spaces between.",
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 1024
+                      },
+                      "audience": {
+                        "description": "The audience.",
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 512
+                      }
+                    }
+                  }
+                ]
+              }
+            },
+            "reads": {
+              "$ref": "common.schema.json#/$defs/accessReads"
+            },
+            "perMinute": {
+              "description": "How many requests one caller may send in a minute.",
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 6000,
+              "default": 60
+            },
+            "nonHuman": {
+              "description": "What kinds of agents may do with the key. One that cannot be identified never uses a key.",
+              "type": "object",
+              "additionalProperties": false,
+              "required": [],
+              "minProperties": 1,
+              "properties": {
+                "onBehalf": {
+                  "description": "One that acts for a person we can name. inherit: it may do what that person may do now, and never more. readOnly: of that, only what reads. It counts as the person.",
+                  "type": "string",
+                  "enum": [
+                    "inherit",
+                    "readOnly"
+                  ],
+                  "default": "inherit"
+                },
+                "distinct": {
+                  "description": "One on its own, with an id of its own that was proven, such as a service account or an app registration. It also needs an AccessRule that names it or its kind. Once it is let through it counts as one identity.",
+                  "type": "string",
+                  "enum": [
+                    "block",
+                    "readOnly",
+                    "readWrite"
+                  ],
+                  "default": "block"
+                }
+              }
+            }
+          }
+        },
         "expiresAt": {
           "description": "When the value stops being handed out. Left out, it never expires. A new expiry must be at least a minute and at most 10 years away; an expired entry is refused with vault_key_expired rather than decrypted.",
           "$ref": "common.schema.json#/$defs/timestamp"
@@ -87,7 +552,7 @@
             "not": { "required": ["provider"] },
             "properties": {
               "name": { "pattern": "^[A-Z_][A-Z0-9_]{0,63}$" },
-              "grants": { "items": { "properties": { "surface": { "enum": ["pix_sandbox", "belai_host"] } } } }
+              "grants": { "items": { "properties": { "surface": { "enum": ["pix_sandbox", "belai_host", "secret_shield"] } } } }
             }
           },
           "else": {
@@ -97,7 +562,54 @@
         },
         {
           "if": { "properties": { "type": { "const": "management" } }, "required": ["type"] },
-          "then": { "properties": { "grants": { "maxItems": 0 } } }
+          "then": { "properties": { "grants": { "maxItems": 0 } }, "not": { "required": ["shield"] } }
+        },
+        {
+          "if": {
+            "properties": {
+              "grants": {
+                "contains": {
+                  "properties": {
+                    "surface": {
+                      "const": "secret_shield"
+                    }
+                  },
+                  "required": [
+                    "surface"
+                  ]
+                }
+              }
+            },
+            "required": [
+              "grants"
+            ]
+          },
+          "then": {
+            "required": [
+              "shield"
+            ],
+            "properties": {
+              "grants": {
+                "items": {
+                  "if": {
+                    "properties": {
+                      "surface": {
+                        "const": "secret_shield"
+                      }
+                    },
+                    "required": [
+                      "surface"
+                    ]
+                  },
+                  "then": {
+                    "required": [
+                      "all"
+                    ]
+                  }
+                }
+              }
+            }
+          }
         }
       ]
     }

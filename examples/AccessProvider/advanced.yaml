@@ -20,3 +20,13 @@ spec:
     as: header
     name: X-Wiki-Token
     prefix: "token "
+  nonHuman:
+    onBehalf: inherit
+    distinct: readOnly
+    unidentified: block
+    originsPerMonth: 5
+  reads:
+    paths: [/api/search]
+    graphql: [/graphql]
+    mcp: [/mcp]
+    tools: [search_pages, get_page]
