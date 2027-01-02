@@ -1,0 +1,6 @@
+# a setting is left out to inherit, never null
+apiVersion: vulnetix.com/v1
+kind: PermissionSet
+metadata: {name: x}
+spec:
+  packageFirewall: {cooldownDays: null}

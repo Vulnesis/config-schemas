@@ -1,0 +1,42 @@
+# yaml-language-server: $schema=https://github.com/Vulnetix/config-schemas/releases/latest/download/PermissionSet.schema.json
+apiVersion: vulnetix.com/v1
+kind: PermissionSet
+metadata:
+  name: build-bots
+  labels:
+    team: platform-security
+  annotations:
+    ticket: https://jira.example.com/browse/SEC-2290
+spec:
+  displayName: Build bots
+  description: The release pipeline and the people who look after it.
+  members:
+    - jordan@acme.example
+    - ci-release
+    - ci-scanner
+  support: jordan@acme.example
+  messaging: security-slack
+  packageFirewall:
+    mode: enforce
+    thresholds:
+      cvss: 7.0
+      epss: 0.3
+      cess: 7.0
+    block:
+      malware: true
+      eol: true
+      kev: true
+      weaponized: true
+      active: true
+      poc: true
+      badActors: true
+    cooldownDays: 7
+    versionLag: 5
+    ecosystems:
+      npm: { mode: allowlist_only }
+      pypi: { mode: warn }
+    mirrors:
+      - ecosystem: npm
+        url: https://npm.acme.example
+        priority: 0
+        active: true

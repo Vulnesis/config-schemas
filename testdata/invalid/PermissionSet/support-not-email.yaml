@@ -1,0 +1,6 @@
+# the support person is a person, by email
+apiVersion: vulnetix.com/v1
+kind: PermissionSet
+metadata: {name: x}
+spec:
+  support: ci-scanner

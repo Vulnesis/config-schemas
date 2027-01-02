@@ -2,8 +2,8 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://github.com/Vulnetix/config-schemas/releases/download/v0.0.0-dev/PackageList.schema.json",
   "title": "PackageList",
-  "x-vulnetix": {"validateOnly":false,"singleton":false,"dependsOn":["PackageFirewallPolicy"],"secrets":[],"celFields":[{"path":"spec.entries[].when","env":"package"}]},
-  "description": "Entries for the tenant's package firewall allow list or deny list. The tenant has one of each; every PackageList contributes its entries to one of them, and owns only the entries it declares. A deny entry always blocks, in every mode, ahead of every other check. An allow entry waives every policy block (thresholds, KEV, exploits, bad actors, end of life, cooldown, version lag) but never an exact-version malware match, a known-bad artifact hash or a malware scan verdict.",
+  "x-vulnetix": {"validateOnly":false,"singleton":false,"dependsOn":["PackageFirewallPolicy","PermissionSet"],"secrets":[],"celFields":[{"path":"spec.entries[].when","env":"package"}]},
+  "description": "Entries for the tenant's package firewall allow list or deny list. The tenant has one of each; every PackageList contributes its entries to one of them, and owns only the entries it declares. With permissionSet the entries go on the lists of that PermissionSet instead, and count only for its members, together with the tenant's. A deny entry always blocks, in every mode, ahead of every other check. An allow entry waives every policy block (thresholds, KEV, exploits, bad actors, end of life, cooldown, version lag) but never an exact-version malware match, a known-bad artifact hash or a malware scan verdict.",
   "type": "object",
   "required": ["apiVersion", "kind", "metadata", "spec"],
   "additionalProperties": false,
@@ -21,6 +21,10 @@
           "description": "Which list the entries go on.",
           "type": "string",
           "enum": ["allow", "deny"]
+        },
+        "permissionSet": {
+          "description": "The PermissionSet whose lists the entries go on, by its metadata.name, or its UUID when it was made in the console. Left out, they go on the tenant's lists, which count for everybody.",
+          "$ref": "common.schema.json#/$defs/name"
         },
         "entries": {
           "type": "array",
@@ -42,7 +46,7 @@
       "additionalProperties": false,
       "properties": {
         "purl": {
-          "description": "The package, as a purl without qualifiers or subpath. With a version (pkg:npm/lodash@4.17.21) the entry covers that version, and wins over a whole-package entry for it; without one it covers every version. On an allow list a purl whose name is * covers every package in a namespace, matched at a separator, so @acme/* never covers @acme-evil/x: pkg:npm/@acme/* (npm @acme/*), pkg:golang/github.com/acme/* (Go github.com/acme/*, which needs a host and an owner), pkg:maven/com.acme/* (Maven com.acme:*). A namespace entry has no version. The purl type maps to the firewall ecosystem: golang to go, gem to gem, deb to debian, apk to alpine, the rest to the same name.",
+          "description": "The package, as a purl without qualifiers or subpath. With a version (pkg:npm/lodash@4.17.21) the entry covers that version, and wins over a whole-package entry for it; without one it covers every version. On an allow list a purl whose name is * covers every package in a namespace, matched at a separator, so @acme/* never covers @acme-evil/x: pkg:npm/@acme/* (npm @acme/*), pkg:golang/github.com/acme/* (Go github.com/acme/*, which needs a host and an owner), pkg:maven/com.acme/* (Maven com.acme:*). A namespace entry has no version. The purl type maps to the firewall ecosystem: golang to go, gem to gem, deb to debian, apk to alpine, brew to homebrew, alpm to aur or arch (pkg:alpm/aur/yay, pkg:alpm/arch/curl), the rest to the same name. An entry for golang counts for go-dev too, and one for brew for homebrew-bottle. An @ that is part of a name is written %40 (pkg:brew/openssl%403).",
           "anyOf": [
             { "$ref": "#/$defs/exactPurl" },
             { "$ref": "#/$defs/namespacePurl" }
@@ -67,14 +71,15 @@
     "exactPurl": {
       "description": "A package purl, optionally with a version, without a wildcard.",
       "type": "string",
-      "pattern": "^pkg:(golang|npm|pypi|cargo|gem|hex|pub|maven|nuget|composer|conan|conda|cran|julia|oci|deb|rpm|apk)/[^?#*\\s]+$"
+      "pattern": "^(pkg:(golang|npm|pypi|cargo|gem|hex|pub|maven|nuget|composer|conan|conda|cran|julia|oci|deb|rpm|apk)/[^?#*\\s]+|pkg:(helm|chef|terraform|brew)/[^?#*\\s]+|pkg:alpm/(aur|arch)/[^/?#*\\s]+)$"
     },
     "namespacePurl": {
       "description": "Every package under a namespace: the name is *, and there is no version. A Go namespace needs a host and an owner.",
       "type": "string",
       "anyOf": [
         { "pattern": "^pkg:golang/[^/@?#*\\s]+/[^@?#*\\s]+/\\*$" },
-        { "pattern": "^pkg:(npm|pypi|cargo|gem|hex|pub|maven|nuget|composer|conan|conda|cran|julia|oci|deb|rpm|apk)/@?[^@?#*\\s]+/\\*$" }
+        { "pattern": "^pkg:(npm|pypi|cargo|gem|hex|pub|maven|nuget|composer|conan|conda|cran|julia|oci|deb|rpm|apk)/@?[^@?#*\\s]+/\\*$" },
+        { "pattern": "^pkg:(terraform|brew)/[^@?#*\\s]+/\\*$" }
       ]
     }
   }

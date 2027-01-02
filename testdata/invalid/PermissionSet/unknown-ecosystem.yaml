@@ -1,0 +1,6 @@
+# an ecosystem the firewall does not proxy
+apiVersion: vulnetix.com/v1
+kind: PermissionSet
+metadata: {name: x}
+spec:
+  packageFirewall: {ecosystems: {swift: {mode: warn}}}

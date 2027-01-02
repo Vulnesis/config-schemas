@@ -1,0 +1,150 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/Vulnetix/config-schemas/releases/download/v0.0.0-dev/PermissionSet.schema.json",
+  "title": "PermissionSet",
+  "x-vulnetix": {"validateOnly":false,"singleton":false,"dependsOn":["MessagingConnection","Member","PackageFirewallPolicy","ServiceAccount"],"secrets":[],"celFields":[]},
+  "description": "A named group of people and service accounts with package firewall settings of its own. Every setting it does not have comes from the organisation's PackageFirewallPolicy. Its allow and deny entries are PackageList objects that name it in spec.permissionSet; they count together with the organisation's, and a deny entry of either always wins. A login is in one set at most. To change a set made in the console, use its UUID as metadata.name. Deleting a set deletes its settings and lists, and its members get the organisation's again. Hosted package firewall only.",
+  "type": "object",
+  "required": ["apiVersion", "kind", "metadata", "spec"],
+  "additionalProperties": false,
+  "properties": {
+    "$schema": { "type": "string" },
+    "apiVersion": { "$ref": "common.schema.json#/$defs/apiVersion" },
+    "kind": { "const": "PermissionSet" },
+    "metadata": { "$ref": "common.schema.json#/$defs/metadata" },
+    "spec": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "displayName": {
+          "description": "The name the console shows, unique in the organisation. Left out, a new set is shown under its metadata.name.",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "description": {
+          "description": "What the set is for.",
+          "type": "string",
+          "maxLength": 1000
+        },
+        "members": {
+          "description": "Who is in the set: the email of a person, or the name of a service account. When set, this is the whole list: a member not named leaves the set and gets the organisation's settings. A login in another set is refused.",
+          "type": "array",
+          "maxItems": 5000,
+          "uniqueItems": true,
+          "items": { "type": "string", "minLength": 1, "maxLength": 320 }
+        },
+        "support": {
+          "description": "The email of the support person: a member who answers the requests to allow a package, and who may change the settings and lists of this set. Only this person can use the links in a request. An empty string means nobody.",
+          "type": "string",
+          "maxLength": 320
+        },
+        "messaging": {
+          "description": "The metadata.name of the MessagingConnection that gets every request of the set. An empty string means none.",
+          "anyOf": [
+            { "$ref": "common.schema.json#/$defs/name" },
+            { "const": "" }
+          ]
+        },
+        "packageFirewall": {
+          "description": "The settings the set has of its own, with the meaning they have in PackageFirewallPolicy. When set, this is the whole list: a setting not named here is the organisation's. An empty object takes every setting from the organisation.",
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "mode": {
+              "description": "The posture for the set. It counts before one the organisation has for an ecosystem.",
+              "$ref": "#/$defs/mode"
+            },
+            "thresholds": {
+              "description": "Block a version with a vulnerability scoring at or above a threshold. 0 turns that threshold off for the set.",
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "cvss": { "description": "CVSS base score, 0 to 10.", "type": "number", "minimum": 0, "maximum": 10 },
+                "epss": { "description": "EPSS probability, 0 to 1.", "type": "number", "minimum": 0, "maximum": 1 },
+                "cess": { "description": "Coalition ESS score, 0 to 10.", "type": "number", "minimum": 0, "maximum": 10 }
+              }
+            },
+            "block": {
+              "description": "Signals that block a version on their own. false turns one off for the set.",
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "malware": { "description": "Known malware.", "type": "boolean" },
+                "eol": { "description": "The version's product is past end of life.", "type": "boolean" },
+                "kev": { "description": "A vulnerability in a known-exploited catalogue.", "type": "boolean" },
+                "weaponized": { "description": "A vulnerability with a weaponised exploit.", "type": "boolean" },
+                "active": { "description": "A vulnerability exploited in the wild.", "type": "boolean" },
+                "poc": { "description": "A vulnerability with a public proof of concept.", "type": "boolean" },
+                "badActors": { "description": "A maintainer or signing key attributed to a known threat actor.", "type": "boolean" }
+              }
+            },
+            "cooldownDays": {
+              "description": "Block a version published fewer than this many days ago. 0 turns it off for the set.",
+              "type": "integer",
+              "minimum": 0
+            },
+            "versionLag": {
+              "description": "Block a version more than this many releases behind its package's newest servable release. 0 turns it off for the set.",
+              "type": "integer",
+              "minimum": 0
+            },
+            "ecosystems": {
+              "description": "The set's posture per ecosystem, keyed by ecosystem. It counts before the set's mode.",
+              "type": "object",
+              "propertyNames": { "$ref": "#/$defs/ecosystem" },
+              "additionalProperties": {
+                "type": "object",
+                "required": ["mode"],
+                "additionalProperties": false,
+                "properties": {
+                  "mode": { "$ref": "#/$defs/mode" }
+                }
+              }
+            },
+            "mirrors": {
+              "description": "The upstream registries for the set. A set with a mirror for an ecosystem uses only its own there; for the others it uses the organisation's.",
+              "type": "array",
+              "items": {
+                "type": "object",
+                "required": ["ecosystem", "url"],
+                "additionalProperties": false,
+                "properties": {
+                  "ecosystem": { "$ref": "#/$defs/ecosystem" },
+                  "url": {
+                    "description": "The registry's base URL.",
+                    "type": "string",
+                    "format": "uri"
+                  },
+                  "priority": {
+                    "description": "Order within the ecosystem, lowest tried first.",
+                    "type": "integer",
+                    "default": 0
+                  },
+                  "active": { "type": "boolean", "default": true }
+                }
+              }
+            }
+          }
+        }
+      },
+      "if": { "required": ["support"], "properties": { "support": { "minLength": 1 } } },
+      "then": { "properties": { "support": { "format": "email" } } }
+    }
+  },
+  "$defs": {
+    "mode": {
+      "type": "string",
+      "enum": ["enforce", "warn", "allowlist_only"]
+    },
+    "ecosystem": {
+      "description": "A package ecosystem the firewall proxies, by its firewall id.",
+      "type": "string",
+      "enum": [
+        "go", "go-dev", "npm", "pypi", "cargo", "gem", "hex", "pub", "maven", "nuget",
+        "composer", "conan", "conda", "cran", "julia", "oci", "debian", "rpm", "alpine",
+        "helm", "chef", "terraform", "aur", "arch", "homebrew", "homebrew-bottle"
+      ]
+    }
+  }
+}

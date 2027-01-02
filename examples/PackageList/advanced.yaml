@@ -37,3 +37,19 @@ spec:
     - purl: pkg:npm/ua-parser-js
       reason: Hold back fresh releases after the 2021 hijack.
       when: ageDays < 3 || versionLag > 5
+---
+# yaml-language-server: $schema=https://github.com/Vulnetix/config-schemas/releases/latest/download/PackageList.schema.json
+apiVersion: vulnetix.com/v1
+kind: PackageList
+metadata:
+  name: build-bots
+spec:
+  list: allow
+  permissionSet: build-bots
+  entries:
+    - purl: pkg:brew/openssl%403
+      reason: The release build links against it.
+    - purl: pkg:alpm/aur/yay
+      reason: Used by the image build.
+    - purl: pkg:helm/cert-manager
+      reason: Cluster bootstrap.
