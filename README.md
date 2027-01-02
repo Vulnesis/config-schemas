@@ -15,7 +15,7 @@ Reference documentation for every kind is at https://docs.vulnes.is (the Platfor
 | `JailExemption` | v1.1.0 | A time-boxed waiver of a jail rule for one repository. |
 | `LicensePolicy` | v1.1.0 | Licence categories, severities, scopes and per-project overrides. Also valid as the flat `.vulnetix/license-policy.yaml`. |
 | `PackageFirewallPolicy` | v1.1.0 | Package firewall thresholds, blocks, mode, per-ecosystem modes and mirrors. One per tenant. |
-| `PackageList` | v1.1.0 | Allow or deny list entries, as purls, including namespace entries such as `pkg:npm/@acme/*`. |
+| `PackageList` | v1.1.0 | Allow or deny list entries, as purls, including namespace entries such as `pkg:npm/@acme/*`. Since v1.27.0 also for Helm, Chef, Terraform, Homebrew, the AUR and Arch Linux, and for one `PermissionSet` (`permissionSet`). |
 | `AiFirewallPolicy` | v1.1.0 | Providers, models, guardrails, capability lists and hold for review. The `.vulnetix/ai-firewall.yaml` document. One per tenant. Since v1.22.0 a `blocked_pattern` or `pii_redact` rule may read the model's answer (`direction`). |
 | `AiProvider` | v1.1.0 | A custom AI Firewall provider. |
 | `AiGovernanceList` | v1.1.0 | A tool, MCP server, skill or client allow or deny list. |
@@ -70,6 +70,7 @@ Reference documentation for every kind is at https://docs.vulnes.is (the Platfor
 | `SsvcPolicy` | v1.8.0 | How the tenant makes its CISA SSVC decision (Track, Track*, Attend, Act): how signals become the decision points, table cells read differently, rules that decide by finding or repository, and what each outcome asks. One per tenant. |
 | `RegistryConnection` | v1.10.0 | A private npm, PyPI, Maven or OCI registry that scans may read, with its scope. The credential is kept in the secrets vault. |
 | `ComplianceTarget` | v1.11.0 | A compliance obligation and how often it is measured: a report framework run on a cadence, or a SLSA level, NIST SSDF or cryptography (CEL over the CBOM) target that is evaluated. |
+| `PermissionSet` | v1.27.0 | A named group of people and service accounts with package firewall settings of its own, and the support person who answers its requests. What it does not set comes from `PackageFirewallPolicy`. |
 | `AccessApp` | v1.23.0 | An app or API behind the Access Broker: the names clients use, where it runs, the providers its requests can be for and the ways to sign in. |
 | `AccessProvider` | v1.23.0 | How the Access Broker recognises which service a request is for, and the vault secret it attaches. Since v1.26.0 also what agents and services may do there (`nonHuman`) and which requests only read (`reads`). |
 | `AccessAuthMethod` | v1.23.0 | A way for callers of the Access Broker to prove who they are: Vulnesis, OpenID Connect, SAML, Tailscale, WireGuard, SSH, Nostr, Bluesky, a DID, SQRL, a network, a key in a header, a signature, or none. Since v1.26.0 also Web Bot Auth. |

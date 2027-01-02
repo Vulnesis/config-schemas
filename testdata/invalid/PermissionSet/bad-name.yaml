@@ -1,0 +1,6 @@
+# metadata.name is a slug; the name people see is displayName
+apiVersion: vulnetix.com/v1
+kind: PermissionSet
+metadata: {name: "Build bots"}
+spec:
+  displayName: Build bots

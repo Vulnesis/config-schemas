@@ -1,0 +1,6 @@
+# a member is named once
+apiVersion: vulnetix.com/v1
+kind: PermissionSet
+metadata: {name: x}
+spec:
+  members: [a@acme.example, a@acme.example]

@@ -1,0 +1,8 @@
+# permissionSet is a metadata.name or a UUID
+apiVersion: vulnetix.com/v1
+kind: PackageList
+metadata: {name: x}
+spec:
+  list: allow
+  permissionSet: Build bots
+  entries: [{purl: "pkg:npm/left-pad"}]

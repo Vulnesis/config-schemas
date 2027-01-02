@@ -1,0 +1,6 @@
+# when to review an entry is the organisation's to say
+apiVersion: vulnetix.com/v1
+kind: PermissionSet
+metadata: {name: x}
+spec:
+  packageFirewall: {review: {staleDecisionDays: 30}}
