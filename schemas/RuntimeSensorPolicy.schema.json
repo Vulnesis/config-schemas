@@ -144,7 +144,7 @@
           "default": 15
         },
         "autoUpdate": {
-          "description": "Let enrolled sensors install new CLI releases themselves. The guard checks the latest release about every 6 hours, verifies its checksum, keeps the previous binary as .prev and restarts onto the new one. false holds a sensor on its installed version, for hosts that take releases on a change window.",
+          "description": "Let enrolled sensors install new CLI releases themselves. The guard checks the latest release every 15 minutes, verifies its checksum, keeps the previous binary as .prev and restarts onto the new one. false holds a sensor on its installed version, for hosts that take releases on a change window.",
           "type": "boolean",
           "default": true
         },
